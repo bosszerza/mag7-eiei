@@ -12,24 +12,24 @@ import { LibertyHero } from '../components/LibertyHero';
 export function HomePage() {
   const [hoveredStock, setHoveredStock] = useState<StockProfile | null>(null);
 
-  // Micro-interaction #5: 3-Layer Subtle 3D Parallax driven by Spring Physics
+  // Micro-interaction #5: 3-Layer Subtle 3D Parallax driven by gentle Spring Physics
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
 
-  const smoothX = useSpring(pointerX, { stiffness: 75, damping: 24, mass: 0.6 });
-  const smoothY = useSpring(pointerY, { stiffness: 75, damping: 24, mass: 0.6 });
+  const smoothX = useSpring(pointerX, { stiffness: 70, damping: 24, mass: 0.7 });
+  const smoothY = useSpring(pointerY, { stiffness: 70, damping: 24, mass: 0.7 });
 
   // Layer 1 (Deepest): Architectural Grid Background
   const gridX = useTransform(smoothX, [-0.5, 0.5], [10, -10]);
-  const gridY = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
+  const gridY = useTransform(smoothY, [-0.5, 0.5], [7, -7]);
 
   // Layer 2 (Middle): Dynamic Glow + Statue of Liberty
-  const libertyX = useTransform(smoothX, [-0.5, 0.5], [-14, 14]);
-  const libertyY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
+  const libertyX = useTransform(smoothX, [-0.5, 0.5], [-12, 12]);
+  const libertyY = useTransform(smoothY, [-0.5, 0.5], [-5, 5]);
 
   // Layer 3 (Foreground): The 7 Stock Cards
-  const cardsX = useTransform(smoothX, [-0.5, 0.5], [-20, 20]);
-  const cardsY = useTransform(smoothY, [-0.5, 0.5], [-12, 12]);
+  const cardsX = useTransform(smoothX, [-0.5, 0.5], [-18, 18]);
+  const cardsY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -48,7 +48,7 @@ export function HomePage() {
     <main
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-[calc(100vh-68px)] flex-col justify-between overflow-hidden bg-white"
+      className="relative flex min-h-[calc(100dvh-69px)] flex-col justify-between overflow-hidden bg-white lg:h-[calc(100dvh-69px)]"
     >
       {/* Layer 1: Parallax Architectural Grid Background */}
       <motion.div
@@ -63,27 +63,27 @@ export function HomePage() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 85% 75% at 50% 48%, transparent 35%, rgba(255,255,255,0.92) 100%)',
+            'radial-gradient(ellipse 88% 78% at 50% 48%, transparent 38%, rgba(255,255,255,0.92) 100%)',
         }}
       />
 
-      {/* Main 3-Column Hero Stage (Fits comfortably in 1 Desktop viewport 1280-1440px+) */}
-      <section className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-center px-4 py-6 sm:px-6 lg:px-10 lg:py-4">
+      {/* Main 3-Column Hero Stage (Fits cleanly in 1 Desktop viewport 1280-1440px+) */}
+      <section className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-center px-4 pt-4 pb-0 sm:px-8 lg:px-12">
         {/* Compact Mobile Subtitle (Desktop shows in Navbar) */}
         <div className="mb-4 text-center md:hidden">
-          <h1 className="font-display text-xl font-bold text-slate-900">
+          <h2 className="font-display text-xl font-bold text-slate-900">
             หุ้น 7 นางฟ้า (Magnificent Seven)
-          </h1>
+          </h2>
           <p className="mt-1 text-xs text-slate-500">
             แตะเลือกหุ้นเพื่อดูโครงสร้างรายได้และสรุปข่าว AI
           </p>
         </div>
 
-        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="grid h-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-4">
           {/* Left Column: 3 Cards (NVDA, AAPL, MSFT) */}
           <motion.div
             style={{ x: cardsX, y: cardsY }}
-            className="order-2 flex flex-col gap-4 lg:order-1 lg:col-span-4"
+            className="order-2 flex w-full flex-col gap-5 self-center lg:order-1 lg:col-span-3 lg:pb-8"
           >
             {LEFT_COLUMN_TICKERS.map((ticker, idx) => {
               const stock = STOCKS_DATA[ticker];
@@ -102,10 +102,10 @@ export function HomePage() {
             })}
           </motion.div>
 
-          {/* Center Column: Statue of Liberty with Wings, Dynamic Glow, Particles & Interactive Torch */}
+          {/* Center Column: Statue of Liberty Centered Cleanly with Round Marble Pedestal */}
           <motion.div
             style={{ x: libertyX, y: libertyY }}
-            className="order-1 flex items-center justify-center lg:order-2 lg:col-span-4"
+            className="order-1 flex items-center justify-center lg:order-2 lg:col-span-6 lg:self-center"
           >
             <LibertyHero activeStock={hoveredStock} />
           </motion.div>
@@ -113,7 +113,7 @@ export function HomePage() {
           {/* Right Column: 4 Cards (GOOGL, AMZN, META, TSLA) */}
           <motion.div
             style={{ x: cardsX, y: cardsY }}
-            className="order-3 flex flex-col gap-3.5 lg:col-span-4"
+            className="order-3 flex w-full flex-col gap-3.5 self-center pb-6 lg:col-span-3 lg:pb-8"
           >
             {RIGHT_COLUMN_TICKERS.map((ticker, idx) => {
               const stock = STOCKS_DATA[ticker];
@@ -123,6 +123,7 @@ export function HomePage() {
                   stock={stock}
                   index={idx}
                   side="right"
+                  compact
                   isAnyHovered={hoveredStock !== null}
                   isHovered={hoveredStock?.ticker === ticker}
                   onHoverStart={setHoveredStock}
@@ -134,17 +135,17 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Subtle Minimalist Footer Strip */}
-      <footer className="relative z-10 border-t border-slate-100/90 bg-white/75 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1380px] flex-col items-center justify-between gap-1.5 px-4 text-center text-[11px] text-slate-400 sm:flex-row sm:px-6 lg:px-10">
-          <span>
-            ชี้การ์ดเพื่อดูพรีวิวข่าว AI • คลิกคบเพลิงเทพีเสรีภาพเพื่อดูสรุปภาพรวม 7 นางฟ้าประจำวัน
+      {/* Subtle Floating Disclaimer Pill on Bottom Corners (Non-intrusive over pedestal) */}
+      <div className="pointer-events-none relative z-20 mx-auto w-full max-w-[1400px] px-4 pb-2.5 sm:px-8 lg:pointer-events-none lg:absolute lg:right-0 lg:bottom-2.5 lg:left-0 lg:px-12">
+        <div className="flex flex-col items-center justify-between gap-1 text-center text-[10px] text-slate-400 sm:flex-row">
+          <span className="rounded-full bg-white/80 px-2.5 py-0.5 backdrop-blur-sm">
+            ชี้การ์ดเพื่อดูพรีวิวข่าว AI • คลิกคบเพลิงเพื่อดูภาพรวมวันนี้
           </span>
-          <span className="text-slate-400">
-            ข้อกำหนด: ข้อมูลเพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำหรือชี้นำการลงทุนแต่อย่างใด
+          <span className="rounded-full bg-white/80 px-2.5 py-0.5 backdrop-blur-sm">
+            ข้อกำหนด: ข้อมูลเพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุน
           </span>
         </div>
-      </footer>
+      </div>
     </main>
   );
 }

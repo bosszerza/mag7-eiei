@@ -96,6 +96,7 @@ export interface MarketData {
 export interface StockProfile {
   ticker: StockTicker;
   name: string;
+  shortName: string;
   thaiSubtitle: string;
   sector: string;
   brandColor: string;

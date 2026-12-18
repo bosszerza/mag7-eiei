@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Sparkles, X, ShieldCheck, Layers, Cpu } from 'lucide-react';
+import { X, ShieldCheck, Layers, Cpu } from 'lucide-react';
 
 export function Navbar() {
   const location = useLocation();
@@ -23,67 +23,74 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
-          {/* Left: Brand Logo */}
+      <header className="sticky top-0 z-40 w-full border-b border-slate-200/60 bg-white/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12">
+          {/* Left: Pure Typographic Wordmark */}
           <Link
             to="/"
-            className="group flex items-center gap-2.5 focus:outline-none"
+            className="group flex items-baseline gap-1.5 focus:outline-none"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
-              <span className="font-display text-sm font-bold tracking-tight">M7</span>
-            </div>
-            <div className="flex flex-col leading-none">
-              <span className="font-display text-sm font-bold tracking-[0.12em] text-slate-900">
-                MAG 7 THAI
-              </span>
-              <span className="mt-0.5 text-[10px] font-medium tracking-wider text-slate-400">
-                VISUAL STOCK PORTAL
-              </span>
-            </div>
+            <span className="font-display text-lg font-bold tracking-[0.06em] text-slate-900 transition-opacity group-hover:opacity-80 sm:text-xl">
+              MAG{' '}
+              <span className="bg-gradient-to-b from-slate-500 via-amber-500 to-slate-600 bg-clip-text font-extrabold text-transparent">
+                7
+              </span>{' '}
+              THAI
+            </span>
           </Link>
 
-          {/* Center: Main Title */}
-          <div className="hidden items-center gap-2 md:flex">
-            <span className="font-display text-[15px] font-semibold tracking-tight text-slate-800">
-              หุ้น 7 นางฟ้า
-            </span>
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-500">
-              Magnificent Seven
-            </span>
+          {/* Center: Single Clean Main Heading */}
+          <div className="hidden items-center md:flex">
+            <h1 className="font-display text-lg font-bold tracking-tight text-slate-900">
+              หุ้น 7 นางฟ้า (Magnificent Seven)
+            </h1>
           </div>
 
-          {/* Right: Navigation Menu */}
-          <nav className="flex items-center gap-1 sm:gap-2">
+          {/* Right: Minimalist Navigation Menu with Dot Separators */}
+          <nav className="flex items-center gap-2 sm:gap-3">
             <Link
               to="/"
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+              className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors sm:text-sm ${
                 isHome
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'font-semibold text-slate-900'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               หน้าแรก
             </Link>
+
+            <span aria-hidden="true" className="hidden text-xs text-slate-300 sm:inline">
+              •
+            </span>
+
             <button
               type="button"
               onClick={() => handleSectionLink('ai-news')}
-              className="hidden cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:inline-flex sm:items-center sm:gap-1.5 sm:text-sm"
+              className="hidden cursor-pointer rounded-full px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:text-slate-900 sm:inline-flex sm:text-sm"
             >
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" />
               สรุปข่าว AI
             </button>
+
+            <span aria-hidden="true" className="hidden text-xs text-slate-300 lg:inline">
+              •
+            </span>
+
             <button
               type="button"
               onClick={() => handleSectionLink('revenue-mix')}
-              className="hidden cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:inline-flex lg:text-sm"
+              className="hidden cursor-pointer rounded-full px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:text-slate-900 lg:inline-flex lg:text-sm"
             >
               ข้อมูลพื้นฐาน
             </button>
+
+            <span aria-hidden="true" className="text-xs text-slate-300">
+              •
+            </span>
+
             <button
               type="button"
               onClick={() => setAboutOpen(true)}
-              className="cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:text-sm"
+              className="cursor-pointer rounded-full px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:text-slate-900 sm:text-sm"
             >
               เกี่ยวกับเรา
             </button>
