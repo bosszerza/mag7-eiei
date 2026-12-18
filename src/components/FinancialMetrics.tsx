@@ -1,0 +1,206 @@
+import {
+  BarChart,
+  Bar,
+  AreaChart,
+  Area,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+} from 'recharts';
+import { BarChart3 } from 'lucide-react';
+import type { StockProfile } from '../types/stock';
+
+interface FinancialMetricsProps {
+  stock: StockProfile;
+}
+
+export function FinancialMetrics({ stock }: FinancialMetricsProps) {
+  const { financials, brandColor, brandColorSoft } = stock;
+
+  const kpiCards = [
+    {
+      id: 'revenue',
+      title: 'รายได้รวม (Revenue)',
+      value: financials.totalRevenue,
+      delta: financials.totalRevenueYoY,
+      dataKey: 'revenue' as const,
+      unitPrefix: '$',
+      unitSuffix: 'B',
+      chartType: 'bar' as const,
+      color: brandColor,
+    },
+    {
+      id: 'netIncome',
+      title: 'กำไรสุทธิ (Net Income)',
+      value: financials.netIncome,
+      delta: financials.netIncomeYoY,
+      dataKey: 'netIncome' as const,
+      unitPrefix: '$',
+      unitSuffix: 'B',
+      chartType: 'bar' as const,
+      color: '#0F172A',
+    },
+    {
+      id: 'margin',
+      title: financials.grossMarginLabel,
+      value: financials.grossMargin,
+      delta: financials.grossMarginDelta,
+      dataKey: 'grossMargin' as const,
+      unitPrefix: '',
+      unitSuffix: '%',
+      chartType: 'area' as const,
+      color: '#10B981',
+    },
+    {
+      id: 'eps',
+      title: 'กำไรต่อหุ้น (EPS)',
+      value: financials.eps,
+      delta: financials.epsYoY,
+      dataKey: 'eps' as const,
+      unitPrefix: '$',
+      unitSuffix: '',
+      chartType: 'bar' as const,
+      color: '#3B82F6',
+    },
+  ];
+
+  return (
+    <section
+      id="financial-metrics"
+      className="card-editorial scroll-mt-24 rounded-3xl p-6 sm:p-7"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-2xl"
+            style={{ backgroundColor: brandColorSoft, color: brandColor }}
+          >
+            <BarChart3 className="h-4.5 w-4.5" />
+          </span>
+          <div>
+            <h2 className="font-display text-lg font-bold text-slate-900">
+              งบการเงินย่อ (4 ไตรมาสล่าสุด)
+            </h2>
+            <p className="text-xs text-slate-500">
+              Key Financial Metrics • ล่าสุด {financials.latestPeriod}
+            </p>
+          </div>
+        </div>
+        <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-500">
+          ชี้กราฟแท่ง/เส้นเพื่อดูตัวเลขรายไตรมาส
+        </span>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {kpiCards.map((card) => {
+          const isPositive = card.delta.startsWith('+');
+          return (
+            <div
+              key={card.id}
+              className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/45 p-4 transition-colors hover:border-slate-300/90 hover:bg-white"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">{card.title}</p>
+                  <p className="tabular-nums-financial mt-1 font-display text-2xl font-extrabold text-slate-900">
+                    {card.value}
+                  </p>
+                </div>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    isPositive
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-amber-50 text-amber-700'
+                  }`}
+                >
+                  {card.delta}
+                </span>
+              </div>
+
+              {/* 4-Quarter Mini Chart with Interactive Tooltip */}
+              <div className="mt-4 h-[92px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  {card.chartType === 'bar' ? (
+                    <BarChart
+                      data={financials.quarters}
+                      margin={{ top: 6, right: 4, left: 4, bottom: 0 }}
+                    >
+                      <XAxis
+                        dataKey="quarter"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fontSize: 10, fill: '#94A3B8' }}
+                      />
+                      <Tooltip
+                        cursor={{ fill: 'rgba(148, 163, 184, 0.12)', radius: 8 }}
+                        formatter={(val: number) => [
+                          `${card.unitPrefix}${val.toFixed(card.id === 'eps' ? 2 : 1)}${card.unitSuffix}`,
+                          card.title,
+                        ]}
+                        contentStyle={{
+                          borderRadius: '12px',
+                          border: '1px solid #e2e8f0',
+                          boxShadow: '0 8px 20px -6px rgba(15,23,42,0.12)',
+                          fontSize: '12px',
+                          padding: '6px 10px',
+                        }}
+                      />
+                      <Bar
+                        dataKey={card.dataKey}
+                        fill={card.color}
+                        radius={[6, 6, 3, 3]}
+                        barSize={26}
+                      />
+                    </BarChart>
+                  ) : (
+                    <AreaChart
+                      data={financials.quarters}
+                      margin={{ top: 6, right: 14, left: 14, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient id={`grad-${stock.ticker}-${card.id}`} x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={card.color} stopOpacity={0.28} />
+                          <stop offset="95%" stopColor={card.color} stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
+                      <XAxis
+                        dataKey="quarter"
+                        interval={0}
+                        padding={{ left: 10, right: 10 }}
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fontSize: 10, fill: '#94A3B8' }}
+                      />
+                      <Tooltip
+                        formatter={(val: number) => [
+                          `${val.toFixed(1)}%`,
+                          card.title,
+                        ]}
+                        contentStyle={{
+                          borderRadius: '12px',
+                          border: '1px solid #e2e8f0',
+                          boxShadow: '0 8px 20px -6px rgba(15,23,42,0.12)',
+                          fontSize: '12px',
+                          padding: '6px 10px',
+                        }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey={card.dataKey}
+                        stroke={card.color}
+                        strokeWidth={2.5}
+                        fill={`url(#grad-${stock.ticker}-${card.id})`}
+                        dot={{ r: 3.5, fill: '#ffffff', stroke: card.color, strokeWidth: 2 }}
+                        activeDot={{ r: 5, fill: card.color }}
+                      />
+                    </AreaChart>
+                  )}
+                </ResponsiveContainer>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

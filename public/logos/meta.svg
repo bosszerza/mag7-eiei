@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="metaGrad1" x1="8" y1="36" x2="56" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0064E0"/>
+      <stop offset="45%" stop-color="#0668E1"/>
+      <stop offset="100%" stop-color="#0082FB"/>
+    </linearGradient>
+    <linearGradient id="metaGrad2" x1="20" y1="18" x2="44" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0052CC"/>
+      <stop offset="100%" stop-color="#0082FB"/>
+    </linearGradient>
+  </defs>
+  <path d="M18.6 18.2c-6.8 0-12.2 7.2-12.2 17.5 0 6.3 3.2 10.6 8.3 10.6 4.5 0 7.7-2.8 11.7-9.6l4.4-7.4c2.8-4.7 5.2-6.8 8.3-6.8 3.6 0 6.5 3.8 6.5 11.2 0 5.4-2.1 8.4-5.1 8.4-2.5 0-4.6-1.9-7.9-7.4l-2.9 4.8c3.6 6 6.8 8.6 11.5 8.6 6.4 0 10.4-5.4 10.4-14.2 0-10.3-5.2-17.5-12.2-17.5-4.9 0-8.4 3-12.2 9.3l-3.8 6.4c-3.1 5.2-5.5 8.1-8.5 8.1-2.5 0-4.3-2.1-4.3-5.8 0-6.2 2.9-10.6 6.6-10.6 2.8 0 5.1 2.2 8.2 7.5l3-4.9c-3.5-5.7-6.9-8.2-11.8-8.2z" fill="url(#metaGrad1)"/>
+  <path d="M27.3 25.5c2.2 3.3 4.3 6.9 6.5 10.5l-3.2 5.2c-2.5-4-4.7-7.7-6.8-10.9l3.5-4.8z" fill="url(#metaGrad2)" opacity="0.85"/>
+</svg>
