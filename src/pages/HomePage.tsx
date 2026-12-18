@@ -68,7 +68,7 @@ export function HomePage() {
       />
 
       {/* Main 3-Column Hero Stage (Fits cleanly in 1 Desktop viewport 1280-1440px+) */}
-      <section className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-center px-4 pt-4 pb-0 sm:px-8 lg:px-12">
+      <section className="relative z-10 mx-auto flex w-full max-w-[1480px] flex-1 flex-col justify-center px-4 pt-0 pb-0 sm:px-8 lg:px-6">
         {/* Compact Mobile Subtitle (Desktop shows in Navbar) */}
         <div className="mb-4 text-center md:hidden">
           <h2 className="font-display text-xl font-bold text-slate-900">
@@ -79,11 +79,11 @@ export function HomePage() {
           </p>
         </div>
 
-        <div className="grid h-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-4">
+        <div className="grid h-full grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(300px,365px)_1fr_minmax(300px,365px)] lg:gap-2">
           {/* Left Column: 3 Cards (NVDA, AAPL, MSFT) */}
           <motion.div
             style={{ x: cardsX, y: cardsY }}
-            className="order-2 flex w-full flex-col gap-5 self-center lg:order-1 lg:col-span-3 lg:pb-8"
+            className="relative z-20 order-2 flex w-full flex-col gap-5 self-center lg:order-1 lg:pb-6"
           >
             {LEFT_COLUMN_TICKERS.map((ticker, idx) => {
               const stock = STOCKS_DATA[ticker];
@@ -105,7 +105,7 @@ export function HomePage() {
           {/* Center Column: Statue of Liberty Centered Cleanly with Round Marble Pedestal */}
           <motion.div
             style={{ x: libertyX, y: libertyY }}
-            className="order-1 flex items-center justify-center lg:order-2 lg:col-span-6 lg:self-center"
+            className="relative z-10 order-1 flex items-center justify-center overflow-visible lg:order-2 lg:self-center"
           >
             <LibertyHero activeStock={hoveredStock} />
           </motion.div>
@@ -113,7 +113,7 @@ export function HomePage() {
           {/* Right Column: 4 Cards (GOOGL, AMZN, META, TSLA) */}
           <motion.div
             style={{ x: cardsX, y: cardsY }}
-            className="order-3 flex w-full flex-col gap-3.5 self-center pb-6 lg:col-span-3 lg:pb-8"
+            className="relative z-20 order-3 flex w-full flex-col gap-4 self-center pb-6 lg:pb-6"
           >
             {RIGHT_COLUMN_TICKERS.map((ticker, idx) => {
               const stock = STOCKS_DATA[ticker];
@@ -136,7 +136,7 @@ export function HomePage() {
       </section>
 
       {/* Subtle Floating Disclaimer Pill on Bottom Corners (Non-intrusive over pedestal) */}
-      <div className="pointer-events-none relative z-20 mx-auto w-full max-w-[1400px] px-4 pb-2.5 sm:px-8 lg:pointer-events-none lg:absolute lg:right-0 lg:bottom-2.5 lg:left-0 lg:px-12">
+      <div className="pointer-events-none relative z-20 mx-auto w-full max-w-[1440px] px-4 pb-2.5 sm:px-8 lg:pointer-events-none lg:absolute lg:right-0 lg:bottom-2.5 lg:left-0 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-1 text-center text-[10px] text-slate-400 sm:flex-row">
           <span className="rounded-full bg-white/80 px-2.5 py-0.5 backdrop-blur-sm">
             ชี้การ์ดเพื่อดูพรีวิวข่าว AI • คลิกคบเพลิงเพื่อดูภาพรวมวันนี้

@@ -64,13 +64,13 @@ export function LibertyHero({ activeStock }: LibertyHeroProps) {
   }, [torchOpen]);
 
   return (
-    <div className="relative flex w-full items-end justify-center select-none">
-      {/* Inline-block wrapper keeps percentage hotspots locked to the image aspect ratio */}
+    <div className="relative flex w-full items-end justify-center overflow-visible select-none">
+      {/* Aspect-locked 3:4 wrapper keeps percentage hotspots locked to the image at all viewports */}
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 18 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-        className="relative inline-block w-fit"
+        className="relative aspect-[3/4] w-full max-w-[min(112%,calc(93dvh*0.75),690px)]"
       >
         {/* Micro-interaction #2: Dynamic Wing Glow (Wide Radial Aura Behind Wings) */}
         <motion.div
@@ -136,7 +136,7 @@ export function LibertyHero({ activeStock }: LibertyHeroProps) {
         <img
           src="/images/liberty-wings.png"
           alt="เทพีเสรีภาพติดปีกสีขาว MAG 7 THAI"
-          className="relative z-10 block h-[460px] w-auto object-contain pb-3 drop-shadow-[0_14px_28px_rgba(15,23,42,0.08)] sm:h-[520px] lg:h-[74vh] lg:max-h-[660px] lg:min-h-[460px]"
+          className="relative z-10 block h-full w-full object-contain drop-shadow-[0_14px_28px_rgba(15,23,42,0.08)]"
           draggable={false}
         />
 

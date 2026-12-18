@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, ShieldCheck, Layers, Cpu } from 'lucide-react';
+import { X, ShieldCheck, Layers, Cpu, ChevronRight } from 'lucide-react';
+import { STOCKS_DATA } from '../data/stocks';
+import type { StockTicker } from '../types/stock';
 
 export function Navbar() {
   const location = useLocation();
@@ -9,6 +11,10 @@ export function Navbar() {
   const [aboutOpen, setAboutOpen] = useState(false);
 
   const isHome = location.pathname === '/';
+  const stockMatch = location.pathname.match(/^\/stock\/([^/]+)$/i);
+  const activeStock = stockMatch
+    ? STOCKS_DATA[stockMatch[1].toUpperCase() as StockTicker]
+    : undefined;
 
   const handleSectionLink = (sectionId: string) => {
     if (location.pathname.startsWith('/stock/')) {
@@ -25,11 +31,17 @@ export function Navbar() {
     <>
       <header className="sticky top-0 z-40 w-full border-b border-slate-200/60 bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12">
-          {/* Left: Pure Typographic Wordmark */}
+          {/* Left: Pure Typographic Wordmark + Subtle Miniature Liberty Icon */}
           <Link
             to="/"
-            className="group flex items-baseline gap-1.5 focus:outline-none"
+            className="group flex items-center gap-2 focus:outline-none"
           >
+            <img
+              src="/images/liberty-wings.png"
+              alt="MAG 7 THAI"
+              className="h-7 w-auto object-contain opacity-90 transition-transform duration-200 group-hover:scale-105"
+              draggable={false}
+            />
             <span className="font-display text-lg font-bold tracking-[0.06em] text-slate-900 transition-opacity group-hover:opacity-80 sm:text-xl">
               MAG{' '}
               <span className="bg-gradient-to-b from-slate-500 via-amber-500 to-slate-600 bg-clip-text font-extrabold text-transparent">
@@ -39,11 +51,30 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Center: Single Clean Main Heading */}
+          {/* Center: Main Heading on Home, Live Breadcrumb on Stock Detail */}
           <div className="hidden items-center md:flex">
-            <h1 className="font-display text-lg font-bold tracking-tight text-slate-900">
-              หุ้น 7 นางฟ้า (Magnificent Seven)
-            </h1>
+            {activeStock ? (
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-1.5 text-xs font-medium text-slate-500 lg:text-[13px]"
+              >
+                <Link to="/" className="transition-colors hover:text-slate-900">
+                  หน้าแรก
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
+                <Link to="/" className="transition-colors hover:text-slate-900">
+                  หุ้น 7 นางฟ้า
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
+                <span className="font-display font-bold text-slate-900">
+                  {activeStock.ticker} ({activeStock.name})
+                </span>
+              </nav>
+            ) : (
+              <h1 className="font-display text-lg font-bold tracking-tight text-slate-900">
+                หุ้น 7 นางฟ้า (Magnificent Seven)
+              </h1>
+            )}
           </div>
 
           {/* Right: Minimalist Navigation Menu with Dot Separators */}

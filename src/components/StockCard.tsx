@@ -113,7 +113,7 @@ export function StockCard({
             : '0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px -12px rgba(15, 23, 42, 0.08)',
         }}
         className={`group relative cursor-pointer overflow-hidden rounded-3xl border bg-white/95 transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
-          compact ? 'px-6 py-4' : 'px-6 py-5'
+          compact ? 'px-7 py-5' : 'px-7 py-6'
         }`}
       >
         {/* Subtle cursor specular reflection */}
@@ -143,10 +143,10 @@ export function StockCard({
           style={{ transform: 'translateZ(20px)' }}
         >
           <div className="min-w-0 flex-1">
-            <span className="block font-display text-2xl leading-none font-bold tracking-tight text-slate-900 sm:text-[26px]">
+            <span className="block font-display text-3xl leading-none font-bold tracking-tight text-slate-900 sm:text-[32px]">
               {stock.ticker}
             </span>
-            <p className="mt-1 truncate text-sm font-medium text-slate-500">
+            <p className="mt-1 truncate text-base font-medium text-slate-500">
               {stock.shortName}
             </p>
           </div>
@@ -159,7 +159,7 @@ export function StockCard({
             <img
               src={stock.logoPath}
               alt={`${stock.name} logo`}
-              className="h-11 w-11 object-contain sm:h-12 sm:w-12"
+              className="h-14 w-14 object-contain sm:h-15 sm:w-15"
               draggable={false}
             />
           </div>
