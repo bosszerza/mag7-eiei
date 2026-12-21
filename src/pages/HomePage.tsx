@@ -1,37 +1,28 @@
 import { useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import {
-  LEFT_COLUMN_TICKERS,
-  RIGHT_COLUMN_TICKERS,
-  STOCKS_DATA,
-} from '../data/stocks';
 import type { StockProfile } from '../types/stock';
-import { StockCard } from '../components/StockCard';
 import { LibertyHero } from '../components/LibertyHero';
+import { CelestialOrrery } from '../components/CelestialOrrery';
+import { EditorialMagazine } from '../components/EditorialMagazine';
+import { KineticGalleryMobile } from '../components/KineticGalleryMobile';
+
+type LayoutMode = 'gallery' | 'editorial' | 'orrery';
 
 export function HomePage() {
-  const [hoveredStock, setHoveredStock] = useState<StockProfile | null>(null);
+  const [activeStock, setActiveStock] = useState<StockProfile | null>(null);
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>('gallery');
 
-  // Micro-interaction #5: 3-Layer Subtle 3D Parallax driven by gentle Spring Physics
+  // Subtle gallery 3D mouse parallax (used in Orrery mode)
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
+  const smoothX = useSpring(pointerX, { stiffness: 65, damping: 24, mass: 0.75 });
+  const smoothY = useSpring(pointerY, { stiffness: 65, damping: 24, mass: 0.75 });
 
-  const smoothX = useSpring(pointerX, { stiffness: 70, damping: 24, mass: 0.7 });
-  const smoothY = useSpring(pointerY, { stiffness: 70, damping: 24, mass: 0.7 });
-
-  // Layer 1 (Deepest): Architectural Grid Background
-  const gridX = useTransform(smoothX, [-0.5, 0.5], [10, -10]);
-  const gridY = useTransform(smoothY, [-0.5, 0.5], [7, -7]);
-
-  // Layer 2 (Middle): Dynamic Glow + Statue of Liberty
-  const libertyX = useTransform(smoothX, [-0.5, 0.5], [-12, 12]);
-  const libertyY = useTransform(smoothY, [-0.5, 0.5], [-5, 5]);
-
-  // Layer 3 (Foreground): The 7 Stock Cards
-  const cardsX = useTransform(smoothX, [-0.5, 0.5], [-18, 18]);
-  const cardsY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
+  const stageX = useTransform(smoothX, [-0.5, 0.5], [-8, 8]);
+  const stageY = useTransform(smoothY, [-0.5, 0.5], [-5, 5]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (layoutMode !== 'orrery') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -48,103 +39,109 @@ export function HomePage() {
     <main
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-[calc(100dvh-69px)] flex-col justify-between overflow-hidden bg-white lg:h-[calc(100dvh-69px)]"
+      className="relative flex h-[calc(100dvh-69px)] items-center justify-center overflow-hidden"
+      style={{
+        background:
+          layoutMode === 'editorial'
+            ? '#FAF9F6'
+            : 'linear-gradient(180deg, #F8F9FA 0%, #FFFFFF 55%, #F3F5F8 100%)',
+      }}
     >
-      {/* Layer 1: Parallax Architectural Grid Background */}
-      <motion.div
-        aria-hidden="true"
-        style={{ x: gridX, y: gridY }}
-        className="bg-architectural-grid pointer-events-none absolute -inset-8 opacity-95"
-      />
+      {layoutMode === 'gallery' && (
+        <KineticGalleryMobile
+          activeStock={activeStock}
+          onActiveStockChange={setActiveStock}
+        />
+      )}
 
-      {/* Soft Radial Vignette to keep edges airy & pure white */}
+      {layoutMode === 'editorial' && (
+        <EditorialMagazine
+          activeStock={activeStock}
+          onActiveStockChange={setActiveStock}
+        />
+      )}
+
+      {layoutMode === 'orrery' && (
+        <>
+          {/* Subtle Studio Radial Spotlight in Center */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 56% 62% at 50% 48%, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.35) 55%, transparent 82%)',
+            }}
+          />
+
+          {/* Subtle Architectural Horizon Floor Fade at Bottom */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32"
+            style={{
+              background:
+                'linear-gradient(to top, rgba(226, 232, 240, 0.38) 0%, rgba(241, 245, 249, 0.14) 45%, transparent 100%)',
+            }}
+          />
+
+          {/* Celestial Orrery + Statue Stage */}
+          <motion.div
+            style={{ x: stageX, y: stageY }}
+            className="relative flex h-full w-full max-w-[1440px] items-center justify-center"
+          >
+            {/* Centerpiece Statue (z-20, Torch Popover z-50) */}
+            <LibertyHero activeStock={activeStock} occludeBackgroundColor="#FFFFFF" />
+
+            {/* 3D Orbital Gold/Silver Rings + 7 Orbiting 3D Logos (z-10 back / z-25..30 front) */}
+            <CelestialOrrery
+              activeStock={activeStock}
+              onActiveStockChange={setActiveStock}
+            />
+          </motion.div>
+
+          {/* Subtle Bottom-Left Hint Pill in Orrery Mode */}
+          <div className="pointer-events-none fixed bottom-4 left-5 z-40 hidden rounded-full border border-slate-200/60 bg-white/80 px-3.5 py-1.5 text-[11px] text-slate-500 backdrop-blur-md md:block">
+            ชี้โลโก้เพื่อหยุดวงโคจรและดูพรีวิวข่าว AI • คลิกคบเพลิงเพื่อดูภาพรวมวันนี้
+          </div>
+        </>
+      )}
+
+      {/* Subtle Educational Disclaimer Pill (Bottom-Center on wide screens, non-overlapping) */}
+      <div className="pointer-events-none fixed bottom-2.5 left-1/2 z-30 hidden -translate-x-1/2 rounded-full bg-white/70 px-3 py-0.5 text-[10px] text-slate-400 backdrop-blur-sm xl:block">
+        ข้อกำหนด: ข้อมูลเพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุน
+      </div>
+
+      {/* Temporary Bottom-Right 3-Mode Layout Switcher Pill */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 88% 78% at 50% 48%, transparent 38%, rgba(255,255,255,0.92) 100%)',
-        }}
-      />
-
-      {/* Main 3-Column Hero Stage (Fits cleanly in 1 Desktop viewport 1280-1440px+) */}
-      <section className="relative z-10 mx-auto flex w-full max-w-[1480px] flex-1 flex-col justify-center px-4 pt-0 pb-0 sm:px-8 lg:px-6">
-        {/* Compact Mobile Subtitle (Desktop shows in Navbar) */}
-        <div className="mb-4 text-center md:hidden">
-          <h2 className="font-display text-xl font-bold text-slate-900">
-            หุ้น 7 นางฟ้า (Magnificent Seven)
-          </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            แตะเลือกหุ้นเพื่อดูโครงสร้างรายได้และสรุปข่าว AI
-          </p>
-        </div>
-
-        <div className="grid h-full grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(300px,365px)_1fr_minmax(300px,365px)] lg:gap-2">
-          {/* Left Column: 3 Cards (NVDA, AAPL, MSFT) */}
-          <motion.div
-            style={{ x: cardsX, y: cardsY }}
-            className="relative z-20 order-2 flex w-full flex-col gap-5 self-center lg:order-1 lg:pb-6"
-          >
-            {LEFT_COLUMN_TICKERS.map((ticker, idx) => {
-              const stock = STOCKS_DATA[ticker];
-              return (
-                <StockCard
-                  key={ticker}
-                  stock={stock}
-                  index={idx}
-                  side="left"
-                  isAnyHovered={hoveredStock !== null}
-                  isHovered={hoveredStock?.ticker === ticker}
-                  onHoverStart={setHoveredStock}
-                  onHoverEnd={() => setHoveredStock(null)}
-                />
-              );
-            })}
-          </motion.div>
-
-          {/* Center Column: Statue of Liberty Centered Cleanly with Round Marble Pedestal */}
-          <motion.div
-            style={{ x: libertyX, y: libertyY }}
-            className="relative z-10 order-1 flex min-w-0 items-center justify-center overflow-visible lg:order-2 lg:self-center"
-          >
-            <LibertyHero activeStock={hoveredStock} />
-          </motion.div>
-
-          {/* Right Column: 4 Cards (GOOGL, AMZN, META, TSLA) */}
-          <motion.div
-            style={{ x: cardsX, y: cardsY }}
-            className="relative z-20 order-3 flex w-full flex-col gap-4 self-center pb-6 lg:pb-6"
-          >
-            {RIGHT_COLUMN_TICKERS.map((ticker, idx) => {
-              const stock = STOCKS_DATA[ticker];
-              return (
-                <StockCard
-                  key={ticker}
-                  stock={stock}
-                  index={idx}
-                  side="right"
-                  compact
-                  isAnyHovered={hoveredStock !== null}
-                  isHovered={hoveredStock?.ticker === ticker}
-                  onHoverStart={setHoveredStock}
-                  onHoverEnd={() => setHoveredStock(null)}
-                />
-              );
-            })}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Subtle Floating Disclaimer Pill on Bottom Corners (Non-intrusive over pedestal) */}
-      <div className="pointer-events-none relative z-20 mx-auto w-full max-w-[1440px] px-4 pb-2.5 sm:px-8 lg:pointer-events-none lg:absolute lg:right-0 lg:bottom-2.5 lg:left-0 lg:px-8">
-        <div className="flex flex-col items-center justify-between gap-1 text-center text-[10px] text-slate-400 sm:flex-row">
-          <span className="rounded-full bg-white/80 px-2.5 py-0.5 backdrop-blur-sm">
-            ชี้การ์ดเพื่อดูพรีวิวข่าว AI • คลิกคบเพลิงเพื่อดูภาพรวมวันนี้
-          </span>
-          <span className="rounded-full bg-white/80 px-2.5 py-0.5 backdrop-blur-sm">
-            ข้อกำหนด: ข้อมูลเพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุน
-          </span>
-        </div>
+        role="group"
+        aria-label="สลับรูปแบบหน้าแรก"
+        className="fixed right-5 bottom-4 z-50 flex items-center gap-1 rounded-full border border-slate-200/85 bg-white/90 p-1 shadow-lg backdrop-blur-xl"
+      >
+        {(
+          [
+            { id: 'gallery', label: 'Gallery' },
+            { id: 'editorial', label: 'Editorial' },
+            { id: 'orrery', label: 'Orrery 3D' },
+          ] as const
+        ).map((mode) => {
+          const isSelected = layoutMode === mode.id;
+          return (
+            <button
+              key={mode.id}
+              type="button"
+              onClick={() => {
+                setActiveStock(null);
+                setLayoutMode(mode.id);
+              }}
+              className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+                isSelected
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {mode.label}
+            </button>
+          );
+        })}
       </div>
     </main>
   );
