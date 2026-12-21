@@ -105,7 +105,7 @@ export function HomePage() {
           {/* Center Column: Statue of Liberty Centered Cleanly with Round Marble Pedestal */}
           <motion.div
             style={{ x: libertyX, y: libertyY }}
-            className="relative z-10 order-1 flex items-center justify-center overflow-visible lg:order-2 lg:self-center"
+            className="relative z-10 order-1 flex min-w-0 items-center justify-center overflow-visible lg:order-2 lg:self-center"
           >
             <LibertyHero activeStock={hoveredStock} />
           </motion.div>

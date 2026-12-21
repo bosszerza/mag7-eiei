@@ -3,46 +3,48 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Flame, Sparkles, X, ArrowRight } from 'lucide-react';
 import { ALL_STOCKS, DAILY_OVERVIEW_SUMMARY } from '../data/stocks';
-import type { StockProfile } from '../types/stock';
+import type { StockProfile, StockTicker } from '../types/stock';
 
 interface LibertyHeroProps {
   activeStock: StockProfile | null;
 }
 
-interface FloatingParticle {
-  id: number;
-  left: string;
-  top: string;
-  size: number;
-  delay: number;
-  duration: number;
-  driftX: number;
+type LoopMode = 'crossfade' | 'steady' | 'pingpong';
+
+const LOOP_MODES: { id: LoopMode; label: string }[] = [
+  { id: 'crossfade', label: '1. Crossfade' },
+  { id: 'steady', label: '2. Steady (แสงนิ่ง)' },
+  { id: 'pingpong', label: '3. Ping-Pong (หายใจ)' },
+];
+
+const VIDEO_FILTER_MAP: Record<StockTicker, string> = {
+  NVDA: 'hue-rotate(0deg) saturate(1.15) brightness(1.06) contrast(1.08)',
+  AAPL: 'hue-rotate(0deg) saturate(0.08) brightness(1.08) contrast(1.08)',
+  MSFT: 'hue-rotate(105deg) saturate(1.1) brightness(1.06) contrast(1.08)',
+  GOOGL: 'hue-rotate(120deg) saturate(1.15) brightness(1.06) contrast(1.08)',
+  AMZN: 'hue-rotate(-68deg) saturate(1.25) brightness(1.06) contrast(1.08)',
+  META: 'hue-rotate(135deg) saturate(1.25) brightness(1.06) contrast(1.08)',
+  TSLA: 'hue-rotate(-95deg) saturate(1.3) brightness(1.06) contrast(1.08)',
+};
+
+const DEFAULT_VIDEO_FILTER =
+  'hue-rotate(-55deg) saturate(0.95) brightness(1.06) contrast(1.08)';
+
+function getVideoFilter(activeStock: StockProfile | null): string {
+  if (!activeStock) return DEFAULT_VIDEO_FILTER;
+  return VIDEO_FILTER_MAP[activeStock.ticker] ?? DEFAULT_VIDEO_FILTER;
 }
 
-const AMBIENT_PARTICLES: FloatingParticle[] = [
-  { id: 1, left: '14%', top: '34%', size: 6, delay: 0, duration: 5.2, driftX: -10 },
-  { id: 2, left: '22%', top: '24%', size: 4, delay: 0.9, duration: 6.1, driftX: 8 },
-  { id: 3, left: '78%', top: '25%', size: 7, delay: 0.4, duration: 5.6, driftX: 12 },
-  { id: 4, left: '86%', top: '37%', size: 5, delay: 1.5, duration: 6.5, driftX: -8 },
-  { id: 5, left: '10%', top: '46%', size: 4, delay: 2.1, duration: 5.8, driftX: 10 },
-  { id: 6, left: '90%', top: '48%', size: 6, delay: 1.1, duration: 6.0, driftX: -12 },
-  { id: 7, left: '28%', top: '53%', size: 5, delay: 0.6, duration: 5.4, driftX: -6 },
-  { id: 8, left: '72%', top: '52%', size: 4, delay: 1.8, duration: 6.3, driftX: 9 },
-  { id: 9, left: '42%', top: '16%', size: 5, delay: 0.3, duration: 4.9, driftX: 6 },
-  { id: 10, left: '62%', top: '19%', size: 4, delay: 1.4, duration: 5.7, driftX: -7 },
-  { id: 11, left: '19%', top: '61%', size: 4, delay: 2.4, duration: 6.4, driftX: 8 },
-  { id: 12, left: '81%', top: '60%', size: 5, delay: 0.8, duration: 5.9, driftX: -10 },
-  { id: 13, left: '34%', top: '39%', size: 5, delay: 1.2, duration: 5.5, driftX: -8 },
-  { id: 14, left: '66%', top: '38%', size: 5, delay: 0.5, duration: 5.8, driftX: 8 },
-];
+const VIDEO_EDGE_MASK =
+  'radial-gradient(ellipse 46% 52% at 50% 50%, black 72%, transparent 98%)';
 
 export function LibertyHero({ activeStock }: LibertyHeroProps) {
   const navigate = useNavigate();
   const [torchOpen, setTorchOpen] = useState(false);
+  const [loopMode, setLoopMode] = useState<LoopMode>('crossfade');
   const popoverRef = useRef<HTMLDivElement>(null);
-
-  const glowColor = activeStock ? activeStock.brandColor : '#94A3B8';
-  const isHighlighted = Boolean(activeStock);
+  const refA = useRef<HTMLVideoElement>(null);
+  const refB = useRef<HTMLVideoElement>(null);
 
   // Close popover on outside click or Escape
   useEffect(() => {
@@ -63,108 +65,188 @@ export function LibertyHero({ activeStock }: LibertyHeroProps) {
     };
   }, [torchOpen]);
 
+  // Manage 3 seamless video loop modes via requestAnimationFrame
+  useEffect(() => {
+    const vA = refA.current;
+    const vB = refB.current;
+    if (!vA || !vB) return;
+
+    let rafId = 0;
+    let cancelled = false;
+
+    const getDuration = (v: HTMLVideoElement) =>
+      Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 10.0;
+
+    if (loopMode === 'pingpong') {
+      vB.pause();
+      vB.style.zIndex = '0';
+      vB.style.opacity = '0';
+
+      vA.style.zIndex = '1';
+      vA.style.opacity = '1';
+      vA.currentTime = 0.15;
+      vA.play().catch(() => {});
+
+      let direction: 'forward' | 'backward' = 'forward';
+      let lastTime = performance.now();
+
+      const tickPingPong = (now: number) => {
+        if (cancelled) return;
+        const dt = Math.min(0.1, (now - lastTime) / 1000);
+        lastTime = now;
+        const dur = getDuration(vA);
+
+        if (direction === 'forward') {
+          if (vA.currentTime >= dur - 0.25) {
+            direction = 'backward';
+            vA.pause();
+          }
+        } else {
+          vA.currentTime = Math.max(0.15, vA.currentTime - dt);
+          if (vA.currentTime <= 0.2) {
+            direction = 'forward';
+            vA.play().catch(() => {});
+          }
+        }
+
+        rafId = requestAnimationFrame(tickPingPong);
+      };
+
+      rafId = requestAnimationFrame(tickPingPong);
+      return () => {
+        cancelled = true;
+        cancelAnimationFrame(rafId);
+      };
+    }
+
+    // Dual-video smoothstep crossfade engine ('crossfade' or 'steady')
+    const start = loopMode === 'steady' ? 2.4 : 0.0;
+    const fadeSec = 1.8;
+
+    let active = vA;
+    let standby = vB;
+    let isFading = false;
+
+    active.currentTime = start;
+    active.style.zIndex = '1';
+    active.style.opacity = '1';
+    active.play().catch(() => {});
+
+    standby.pause();
+    standby.currentTime = start;
+    standby.style.zIndex = '0';
+    standby.style.opacity = '0';
+
+    const tickCrossfade = () => {
+      if (cancelled) return;
+      const dur = getDuration(active);
+      const end = loopMode === 'steady' ? Math.min(8.6, dur - 0.5) : dur;
+
+      if (!isFading && active.currentTime >= end - fadeSec) {
+        isFading = true;
+        standby.currentTime = start;
+        standby.style.zIndex = '2';
+        standby.style.opacity = '0';
+        standby.play().catch(() => {});
+      }
+
+      if (isFading) {
+        const activeProgress = (active.currentTime - (end - fadeSec)) / fadeSec;
+        const standbyProgress = (standby.currentTime - start) / fadeSec;
+        const t = Math.min(1, Math.max(0, Math.max(activeProgress, standbyProgress)));
+        const eased = t * t * (3 - 2 * t);
+        standby.style.opacity = String(eased);
+
+        if (t >= 1) {
+          const prevActive = active;
+          active = standby;
+          standby = prevActive;
+
+          active.style.zIndex = '1';
+          active.style.opacity = '1';
+
+          standby.pause();
+          standby.style.zIndex = '0';
+          standby.style.opacity = '0';
+          isFading = false;
+        }
+      }
+
+      rafId = requestAnimationFrame(tickCrossfade);
+    };
+
+    rafId = requestAnimationFrame(tickCrossfade);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [loopMode]);
+
   return (
-    <div className="relative flex w-full items-end justify-center overflow-visible select-none">
-      {/* Aspect-locked 3:4 wrapper keeps percentage hotspots locked to the image at all viewports */}
+    <div className="relative flex h-[520px] w-full items-center justify-center overflow-visible select-none sm:h-[620px] lg:h-[88dvh] lg:max-h-[800px]">
+      {/* Aspect-locked 16:9 widescreen video wrapper (absolutely centered so it never expands the 1fr grid column) */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 18 }}
+        initial={{ opacity: 0, scale: 0.96, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-        className="relative aspect-[3/4] w-full max-w-[min(112%,calc(93dvh*0.75),690px)]"
+        className="pointer-events-none absolute top-1/2 left-1/2 aspect-[16/9] h-full -translate-x-1/2 -translate-y-1/2"
       >
-        {/* Micro-interaction #2: Dynamic Wing Glow (Wide Radial Aura Behind Wings) */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[34%] left-1/2 -z-10 h-[56%] w-[135%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[58px] transition-colors duration-700"
-          animate={{
-            scale: isHighlighted ? 1.08 : 0.94,
-            opacity: isHighlighted ? 0.52 : 0.2,
-          }}
-          transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+        {/* Single compositing wrapper: alpha-blends dual videos BEFORE mix-blend-multiply (zero double-darkening) */}
+        <div
+          className="pointer-events-none relative h-full w-full mix-blend-multiply"
           style={{
-            background: `radial-gradient(ellipse at 50% 48%, ${glowColor} 0%, ${glowColor}66 44%, transparent 74%)`,
+            filter: getVideoFilter(activeStock),
+            transition: 'filter 0.4s ease',
+            maskImage: VIDEO_EDGE_MASK,
+            WebkitMaskImage: VIDEO_EDGE_MASK,
+            maskSize: '100% 100%',
+            WebkitMaskSize: '100% 100%',
+            maskRepeat: 'no-repeat',
+            WebkitMaskRepeat: 'no-repeat',
           }}
-        />
-
-        {/* Secondary crisp inner wing halo for crisp color saturation behind white feathers */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[33%] left-1/2 -z-10 h-[38%] w-[112%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[34px] transition-colors duration-500"
-          animate={{
-            scale: isHighlighted ? 1.04 : 0.9,
-            opacity: isHighlighted ? 0.38 : 0.08,
-          }}
-          transition={{ duration: 0.45 }}
-          style={{
-            background: `radial-gradient(ellipse at center, ${glowColor} 0%, transparent 70%)`,
-          }}
-        />
-
-        {/* Micro-interaction #2: Subtle Ambient Floating Particles */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-visible">
-          {AMBIENT_PARTICLES.map((p) => (
-            <motion.span
-              key={p.id}
-              className="absolute rounded-full transition-colors duration-700"
-              style={{
-                left: p.left,
-                top: p.top,
-                width: p.size,
-                height: p.size,
-                backgroundColor: isHighlighted ? glowColor : '#94A3B8',
-                boxShadow: isHighlighted
-                  ? `0 0 12px 2px ${glowColor}99`
-                  : '0 0 8px 1px rgba(148, 163, 184, 0.35)',
-              }}
-              animate={{
-                y: [0, -20, 0],
-                x: [0, p.driftX, 0],
-                opacity: isHighlighted ? [0.22, 0.82, 0.22] : [0.08, 0.3, 0.08],
-                scale: [0.85, 1.25, 0.85],
-              }}
-              transition={{
-                duration: p.duration,
-                delay: p.delay,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-            />
-          ))}
+        >
+          <video
+            ref={refA}
+            src="/videos/liberty-hero(2).mp4"
+            muted
+            playsInline
+            preload="auto"
+            aria-label="เทพีเสรีภาพติดปีกสีขาว MAG 7 THAI"
+            className="absolute inset-0 h-full w-full object-contain"
+          />
+          <video
+            ref={refB}
+            src="/videos/liberty-hero(2).mp4"
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-contain"
+            style={{ opacity: 0, zIndex: 0 }}
+          />
         </div>
 
-        {/* Statue of Liberty with White Angel Wings */}
-        <img
-          src="/images/liberty-wings.png"
-          alt="เทพีเสรีภาพติดปีกสีขาว MAG 7 THAI"
-          className="relative z-10 block h-full w-full object-contain drop-shadow-[0_14px_28px_rgba(15,23,42,0.08)]"
-          draggable={false}
-        />
-
-        {/* Micro-interaction #4: Interactive Torch Hotspot (Locked at 36.8%, 8.2%) */}
+        {/* Transparent Interactive Torch Hotspot */}
         <div
           ref={popoverRef}
-          className="absolute z-30"
-          style={{ left: '36.8%', top: '8.2%' }}
+          className="pointer-events-auto absolute z-30"
+          style={{ left: '44.3%', top: '7.8%' }}
         >
           <motion.button
             type="button"
             onClick={() => setTorchOpen((prev) => !prev)}
-            whileHover={{ scale: 1.12 }}
-            whileTap={{ scale: 0.94 }}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.95 }}
             aria-label="เปิดสรุปภาพรวม 7 นางฟ้าประจำวัน"
             aria-expanded={torchOpen}
-            className="group relative flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus:outline-none"
+            className="group relative flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-transparent focus:outline-none"
           >
-            {/* Concentric warm golden pulsing rings */}
-            <span className="absolute inline-flex h-11 w-11 animate-ping rounded-full bg-amber-400/40 [animation-duration:2.4s]" />
-            <span className="absolute inline-flex h-8 w-8 rounded-full bg-amber-300/45 blur-[3px] transition-all group-hover:scale-125 group-hover:bg-amber-400/65" />
-            <span className="relative flex h-5 w-5 items-center justify-center rounded-full border border-white/95 bg-gradient-to-tr from-amber-500 to-yellow-300 shadow-[0_0_18px_rgba(245,158,11,0.85)]">
-              <Flame className="h-3 w-3 text-white" />
-            </span>
+            {/* Subtle hover ring cue (invisible until hovered) */}
+            <span className="pointer-events-none h-11 w-11 rounded-full border border-amber-400/0 transition-all duration-300 group-hover:border-amber-400/55 group-hover:shadow-[0_0_16px_rgba(245,158,11,0.35)]" />
 
-            {/* Floating Compact Torch Callout Pill offset to the right of the flame */}
+            {/* Floating Compact Torch Callout Pill offset to the right of the torch */}
             {!torchOpen && (
-              <div className="pointer-events-none absolute top-1/2 left-8 hidden -translate-y-1/2 flex-col rounded-2xl border border-slate-200/85 bg-white/92 px-3 py-1.5 text-left whitespace-nowrap shadow-[0_8px_24px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md transition-transform duration-200 group-hover:translate-x-0.5 sm:flex">
+              <div className="pointer-events-none absolute top-1/2 left-14 hidden -translate-y-1/2 flex-col rounded-2xl border border-slate-200/85 bg-white/92 px-3 py-1.5 text-left whitespace-nowrap shadow-[0_8px_24px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md transition-transform duration-200 group-hover:translate-x-0.5 sm:flex">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800">
                   <Flame className="h-3 w-3 text-amber-500" />
                   <span>คลิกดูภาพรวม 7 นางฟ้าวันนี้</span>
@@ -274,6 +356,31 @@ export function LibertyHero({ activeStock }: LibertyHeroProps) {
           </AnimatePresence>
         </div>
       </motion.div>
+
+      {/* Compact Floating Mode Switcher Pill (Temporary Comparison UI) */}
+      <div
+        role="group"
+        aria-label="เลือกโหมดการวนลูปวิดีโอ"
+        className="pointer-events-auto absolute bottom-2 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-slate-200/85 bg-white/92 p-1 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.16)] backdrop-blur-md"
+      >
+        {LOOP_MODES.map((mode) => {
+          const isActive = loopMode === mode.id;
+          return (
+            <button
+              key={mode.id}
+              type="button"
+              onClick={() => setLoopMode(mode.id)}
+              className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors ${
+                isActive
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {mode.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
