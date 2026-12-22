@@ -143,8 +143,8 @@ const GOOGLE_LETTERS: { char: string; color: string }[] = [
 // Scoped 3D configuration exclusively for META (matched to public/ref/ref4.png)
 const META_3D_LETTERS = [
   { char: 'M', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.075em]', shadowOffsetX: -12, scale: 1.04 },
-  { char: 'E', rotateY: 22, rotateX: -3.5, translateY: 0, marginClass: 'mr-[0.06em]', shadowOffsetX: -9, scale: 1.0 },
-  { char: 'T', rotateY: -22, rotateX: -3.5, translateY: 0, marginClass: 'ml-[0.06em]', shadowOffsetX: 9, scale: 1.0 },
+  { char: 'E', rotateY: 22, rotateX: -3.5, translateY: 0, marginClass: 'mr-[1.5cm]', shadowOffsetX: -9, scale: 1.0 },
+  { char: 'T', rotateY: -22, rotateX: -3.5, translateY: 0, marginClass: 'ml-[1.5cm]', shadowOffsetX: 9, scale: 1.0 },
   { char: 'A', rotateY: -26, rotateX: -3, translateY: 10, marginClass: '-ml-[0.075em]', shadowOffsetX: 12, scale: 1.04 },
 ] as const;
 
