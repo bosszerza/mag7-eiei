@@ -142,13 +142,13 @@ const GOOGLE_LETTERS: { char: string; color: string }[] = [
 
 // Scoped 3D configuration exclusively for META (matched to public/ref/ref4.png)
 const META_3D_LETTERS = [
-  { char: 'M', rotateY: 23, rotateX: -2, translateY: 10, marginClass: '-mr-[0.11em]', shadowOffsetX: -10, scale: 1.04 },
-  { char: 'E', rotateY: 14, rotateX: -1.5, translateY: 0, marginClass: '-mr-[0.02em]', shadowOffsetX: -5, scale: 0.99 },
-  { char: 'T', rotateY: -14, rotateX: -1.5, translateY: 0, marginClass: '-ml-[0.02em]', shadowOffsetX: 5, scale: 0.99 },
-  { char: 'A', rotateY: -23, rotateX: -2, translateY: 10, marginClass: '-ml-[0.11em]', shadowOffsetX: 10, scale: 1.04 },
+  { char: 'M', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.075em]', shadowOffsetX: -12, scale: 1.04 },
+  { char: 'E', rotateY: 22, rotateX: -3.5, translateY: 0, marginClass: 'mr-[0.06em]', shadowOffsetX: -9, scale: 1.0 },
+  { char: 'T', rotateY: -22, rotateX: -3.5, translateY: 0, marginClass: 'ml-[0.06em]', shadowOffsetX: 9, scale: 1.0 },
+  { char: 'A', rotateY: -26, rotateX: -3, translateY: 10, marginClass: '-ml-[0.075em]', shadowOffsetX: 12, scale: 1.04 },
 ] as const;
 
-const META_EXTRUSION_SLICES = 24;
+const META_EXTRUSION_SLICES = 28;
 
 function getMetaSliceColor(sliceIndex: number): string {
   const t = (sliceIndex - 1) / Math.max(1, META_EXTRUSION_SLICES - 1);
@@ -169,7 +169,7 @@ function Meta3DDisplayWord() {
       transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
       className="font-display inline-flex items-end justify-center leading-none font-black whitespace-nowrap uppercase antialiased"
       style={{
-        fontSize: 'clamp(108px, 18.2vw, 305px)',
+        fontSize: 'clamp(116px, 20vw, 340px)',
         textRendering: 'geometricPrecision',
         WebkitFontSmoothing: 'antialiased',
         MozOsxFontSmoothing: 'grayscale',
@@ -200,7 +200,7 @@ function Meta3DDisplayWord() {
             className="relative inline-block"
             style={{
               transformStyle: 'preserve-3d',
-              transform: `translateY(${cfg.translateY}px) scale(${cfg.scale}) scaleY(1.2) rotateX(${cfg.rotateX}deg) rotateY(${cfg.rotateY}deg)`,
+              transform: `translateY(${cfg.translateY}px) scale(${cfg.scale}) scaleY(1.26) rotateX(${cfg.rotateX}deg) rotateY(${cfg.rotateY}deg)`,
               transformOrigin: 'center bottom',
             }}
           >
@@ -214,7 +214,7 @@ function Meta3DDisplayWord() {
                   className="pointer-events-none absolute inset-0 inline-block select-none"
                   style={{
                     color: getMetaSliceColor(depth),
-                    transform: `translateZ(${-depth * 1.9}px)`,
+                    transform: `translateZ(${-depth * 2.0}px)`,
                   }}
                 >
                   {cfg.char}
@@ -314,7 +314,7 @@ export function EditorialMagazine({
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-0 z-10 flex items-center justify-center select-none ${
           activeStock?.ticker === 'META'
-            ? 'top-[58%] -translate-y-1/2 overflow-visible px-6 py-8'
+            ? 'top-[56%] -translate-y-1/2 overflow-visible px-6 py-8'
             : 'top-[42%] -translate-y-1/2 overflow-hidden'
         }`}
       >
