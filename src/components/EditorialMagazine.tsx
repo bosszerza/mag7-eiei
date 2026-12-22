@@ -5,6 +5,18 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 import { ALL_STOCKS } from '../data/stocks';
 import type { StockProfile, StockTicker } from '../types/stock';
 import { LibertyHero } from './LibertyHero';
+import { TopographyBackground } from './backgrounds/TopographyBackground';
+import { GrainientBackground } from './backgrounds/GrainientBackground';
+import { DotGridBackground } from './backgrounds/DotGridBackground';
+
+type EditorialBgMode = 'topography' | 'grainient' | 'dotgrid' | 'none';
+
+const EDITORIAL_BG_OPTIONS: { id: EditorialBgMode; label: string }[] = [
+  { id: 'topography', label: 'Topography' },
+  { id: 'grainient', label: 'Grainient' },
+  { id: 'dotgrid', label: 'Dot Grid' },
+  { id: 'none', label: 'Plain' },
+];
 
 interface EditorialMagazineProps {
   activeStock: StockProfile | null;
@@ -128,10 +140,113 @@ const GOOGLE_LETTERS: { char: string; color: string }[] = [
   { char: 'E', color: '#EA4335' },
 ];
 
+// Scoped 3D configuration exclusively for META (matched to public/ref/ref4.png)
+const META_3D_LETTERS = [
+  { char: 'M', rotateY: 23, rotateX: -2, translateY: 10, marginClass: '-mr-[0.11em]', shadowOffsetX: -10, scale: 1.04 },
+  { char: 'E', rotateY: 14, rotateX: -1.5, translateY: 0, marginClass: '-mr-[0.02em]', shadowOffsetX: -5, scale: 0.99 },
+  { char: 'T', rotateY: -14, rotateX: -1.5, translateY: 0, marginClass: '-ml-[0.02em]', shadowOffsetX: 5, scale: 0.99 },
+  { char: 'A', rotateY: -23, rotateX: -2, translateY: 10, marginClass: '-ml-[0.11em]', shadowOffsetX: 10, scale: 1.04 },
+] as const;
+
+const META_EXTRUSION_SLICES = 24;
+
+function getMetaSliceColor(sliceIndex: number): string {
+  const t = (sliceIndex - 1) / Math.max(1, META_EXTRUSION_SLICES - 1);
+  // Crisp shaded Meta blue gradient from #1253BA (front bevel) to #072559 (deep back)
+  const r = Math.round(18 + (7 - 18) * t);
+  const g = Math.round(83 + (37 - 83) * t);
+  const b = Math.round(186 + (89 - 186) * t);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function Meta3DDisplayWord() {
+  return (
+    <motion.div
+      key="META-3D"
+      initial={{ opacity: 0, y: 18, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -14, scale: 1.02 }}
+      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+      className="font-display inline-flex items-end justify-center leading-none font-black whitespace-nowrap uppercase antialiased"
+      style={{
+        fontSize: 'clamp(108px, 18.2vw, 305px)',
+        textRendering: 'geometricPrecision',
+        WebkitFontSmoothing: 'antialiased',
+        MozOsxFontSmoothing: 'grayscale',
+      }}
+    >
+      {META_3D_LETTERS.map((cfg) => (
+        <div
+          key={cfg.char}
+          className={`relative inline-flex items-end justify-center ${cfg.marginClass}`}
+          style={{
+            perspective: '920px',
+            perspectiveOrigin: '50% 55%',
+          }}
+        >
+          {/* Grounded Studio Contact Shadow pinned directly at the visual letter baseline */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[0.11em] left-1/2 -z-10 h-[0.075em] w-[0.92em] rounded-full blur-[6px]"
+            style={{
+              transform: `translateX(calc(-50% + ${cfg.shadowOffsetX}px)) translateY(${cfg.translateY}px)`,
+              background:
+                'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.24) 0%, rgba(15, 23, 42, 0.08) 55%, transparent 80%)',
+            }}
+          />
+
+          {/* 3D Extruded Letter Stack */}
+          <div
+            className="relative inline-block"
+            style={{
+              transformStyle: 'preserve-3d',
+              transform: `translateY(${cfg.translateY}px) scale(${cfg.scale}) scaleY(1.2) rotateX(${cfg.rotateX}deg) rotateY(${cfg.rotateY}deg)`,
+              transformOrigin: 'center bottom',
+            }}
+          >
+            {/* Shaded 3D Extrusion Slices (back -> near-front) */}
+            {Array.from({ length: META_EXTRUSION_SLICES }, (_, idx) => {
+              const depth = META_EXTRUSION_SLICES - idx;
+              return (
+                <span
+                  key={depth}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 inline-block select-none"
+                  style={{
+                    color: getMetaSliceColor(depth),
+                    transform: `translateZ(${-depth * 1.9}px)`,
+                  }}
+                >
+                  {cfg.char}
+                </span>
+              );
+            })}
+
+            {/* Crisp Front Face */}
+            <span
+              className="relative inline-block"
+              style={{
+                color: '#1A6FE8',
+                transform: 'translateZ(0.6px)',
+                textShadow:
+                  '0 -1px 0 rgba(255, 255, 255, 0.30), 0 1px 0 rgba(9, 52, 130, 0.40)',
+              }}
+            >
+              {cfg.char}
+            </span>
+          </div>
+        </div>
+      ))}
+    </motion.div>
+  );
+}
+
 export function EditorialMagazine({
   activeStock,
   onActiveStockChange,
 }: EditorialMagazineProps) {
+  const [bgMode, setBgMode] = useState<EditorialBgMode>('topography');
+
   const displayMeta = activeStock
     ? EDITORIAL_WORD_MAP[activeStock.ticker]
     : {
@@ -145,46 +260,103 @@ export function EditorialMagazine({
       className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden"
       style={{ backgroundColor: '#FAF9F6' }}
     >
+      {/* Background Layer (z-0): Swappable React Bits-style Backgrounds */}
+      {bgMode === 'topography' && (
+        <TopographyBackground
+          color="#64748B"
+          accentColor={activeStock?.brandColor ?? null}
+          className="z-0"
+        />
+      )}
+      {bgMode === 'grainient' && (
+        <GrainientBackground
+          accentColor={activeStock?.brandColor ?? null}
+          className="z-0"
+        />
+      )}
+      {bgMode === 'dotgrid' && (
+        <DotGridBackground
+          baseColor="#C6C4BC"
+          activeColor={activeStock?.brandColor ?? null}
+          className="z-0"
+        />
+      )}
+
+      {/* Temporary Top-Right Background Switcher Pill (z-50) */}
+      <div
+        role="group"
+        aria-label="สลับพื้นหลัง React Bits"
+        className="fixed top-[82px] right-5 z-50 flex items-center gap-1 rounded-full border border-slate-200/85 bg-white/88 p-1 shadow-md backdrop-blur-xl"
+      >
+        <span className="hidden px-2 text-[10px] font-semibold tracking-wider text-slate-400 uppercase sm:inline">
+          BG
+        </span>
+        {EDITORIAL_BG_OPTIONS.map((opt) => {
+          const isSelected = bgMode === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setBgMode(opt.id)}
+              className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                isSelected
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
       {/* Back Layer (z-10): Monumental Full-Width Tall Display Typography */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[42%] z-10 flex -translate-y-1/2 items-center justify-center overflow-hidden select-none"
+        className={`pointer-events-none absolute inset-x-0 z-10 flex items-center justify-center select-none ${
+          activeStock?.ticker === 'META'
+            ? 'top-[58%] -translate-y-1/2 overflow-visible px-6 py-8'
+            : 'top-[42%] -translate-y-1/2 overflow-hidden'
+        }`}
       >
         <AnimatePresence mode="wait">
-          <motion.span
-            key={displayMeta.word}
-            initial={{ opacity: 0, y: 18, scaleX: 0.97, scaleY: displayMeta.scaleY * 0.97 }}
-            animate={{
-              opacity: activeStock ? 0.88 : 0.68,
-              y: 0,
-              scaleX: 1,
-              scaleY: displayMeta.scaleY,
-            }}
-            exit={{ opacity: 0, y: -14, scaleX: 1.02, scaleY: displayMeta.scaleY * 1.02 }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display inline-block leading-none font-black tracking-[0.02em] whitespace-nowrap uppercase antialiased"
-            style={{
-              fontSize: displayMeta.fontSize,
-              color:
-                activeStock?.ticker === 'MSFT'
-                  ? '#000000'
-                  : activeStock
-                    ? activeStock.brandColor
-                    : '#334155',
-              transformOrigin: 'center center',
-              textRendering: 'geometricPrecision',
-              WebkitFontSmoothing: 'antialiased',
-              MozOsxFontSmoothing: 'grayscale',
-            }}
-          >
-            {activeStock?.ticker === 'GOOGL'
-              ? GOOGLE_LETTERS.map((item, i) => (
-                  <span key={i} style={{ color: item.color }}>
-                    {item.char}
-                  </span>
-                ))
-              : displayMeta.word}
-          </motion.span>
+          {activeStock?.ticker === 'META' ? (
+            <Meta3DDisplayWord key="META-3D" />
+          ) : (
+            <motion.span
+              key={displayMeta.word}
+              initial={{ opacity: 0, y: 18, scaleX: 0.97, scaleY: displayMeta.scaleY * 0.97 }}
+              animate={{
+                opacity: activeStock ? 0.88 : 0.68,
+                y: 0,
+                scaleX: 1,
+                scaleY: displayMeta.scaleY,
+              }}
+              exit={{ opacity: 0, y: -14, scaleX: 1.02, scaleY: displayMeta.scaleY * 1.02 }}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              className="font-display inline-block leading-none font-black tracking-[0.02em] whitespace-nowrap uppercase antialiased"
+              style={{
+                fontSize: displayMeta.fontSize,
+                color:
+                  activeStock?.ticker === 'MSFT'
+                    ? '#000000'
+                    : activeStock
+                      ? activeStock.brandColor
+                      : '#334155',
+                transformOrigin: 'center center',
+                textRendering: 'geometricPrecision',
+                WebkitFontSmoothing: 'antialiased',
+                MozOsxFontSmoothing: 'grayscale',
+              }}
+            >
+              {activeStock?.ticker === 'GOOGL'
+                ? GOOGLE_LETTERS.map((item, i) => (
+                    <span key={i} style={{ color: item.color }}>
+                      {item.char}
+                    </span>
+                  ))
+                : displayMeta.word}
+            </motion.span>
+          )}
         </AnimatePresence>
       </div>
 
