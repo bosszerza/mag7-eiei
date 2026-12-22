@@ -15,13 +15,13 @@ const EDITORIAL_WORD_MAP: Record<
   StockTicker,
   { word: string; fontSize: string; scaleY: number }
 > = {
-  NVDA: { word: 'NVIDIA', fontSize: 'clamp(140px, 24.5vw, 420px)', scaleY: 1.32 },
-  AAPL: { word: 'APPLE', fontSize: 'clamp(140px, 26vw, 440px)', scaleY: 1.32 },
-  MSFT: { word: 'MICROSOFT', fontSize: 'clamp(100px, 16.5vw, 285px)', scaleY: 1.36 },
-  GOOGL: { word: 'GOOGLE', fontSize: 'clamp(130px, 23vw, 400px)', scaleY: 1.32 },
-  AMZN: { word: 'AMAZON', fontSize: 'clamp(130px, 22.5vw, 390px)', scaleY: 1.32 },
-  META: { word: 'META', fontSize: 'clamp(150px, 28vw, 460px)', scaleY: 1.30 },
-  TSLA: { word: 'TESLA', fontSize: 'clamp(140px, 25.5vw, 425px)', scaleY: 1.32 },
+  NVDA: { word: 'NVIDIA', fontSize: 'clamp(115px, 20.5vw, 355px)', scaleY: 1.28 },
+  AAPL: { word: 'APPLE', fontSize: 'clamp(115px, 21.5vw, 370px)', scaleY: 1.28 },
+  MSFT: { word: 'MICROSOFT', fontSize: 'clamp(82px, 13.8vw, 240px)', scaleY: 1.32 },
+  GOOGL: { word: 'GOOGLE', fontSize: 'clamp(108px, 19.2vw, 335px)', scaleY: 1.28 },
+  AMZN: { word: 'AMAZON', fontSize: 'clamp(108px, 18.8vw, 325px)', scaleY: 1.28 },
+  META: { word: 'META', fontSize: 'clamp(125px, 23vw, 385px)', scaleY: 1.26 },
+  TSLA: { word: 'TESLA', fontSize: 'clamp(115px, 21vw, 355px)', scaleY: 1.28 },
 };
 
 const DOCK_LOGO_MAP: Record<StockTicker, string> = {
@@ -73,16 +73,6 @@ function DockLogoItem({
       className="group relative flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-2xl"
       style={{ perspective: '800px' }}
     >
-      {/* Ambient Brand Glow Halo on Hover */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-4 rounded-full transition-opacity duration-300"
-        style={{
-          background: `radial-gradient(circle, ${stock.brandColor}58 0%, transparent 70%)`,
-          opacity: isActive ? 1 : 0,
-        }}
-      />
-
       {/* Green "อัปเดตวันนี้" Dot */}
       {stock.hasUpdateToday && (
         <span
@@ -146,8 +136,8 @@ export function EditorialMagazine({
     ? EDITORIAL_WORD_MAP[activeStock.ticker]
     : {
         word: 'MAGNIFICENT',
-        fontSize: 'clamp(96px, 14.8vw, 260px)',
-        scaleY: 1.38,
+        fontSize: 'clamp(80px, 12.6vw, 220px)',
+        scaleY: 1.34,
       };
 
   return (
@@ -163,15 +153,16 @@ export function EditorialMagazine({
         <AnimatePresence mode="wait">
           <motion.span
             key={displayMeta.word}
-            initial={{ opacity: 0, y: 18, scale: 0.97 }}
+            initial={{ opacity: 0, y: 18, scaleX: 0.97, scaleY: displayMeta.scaleY * 0.97 }}
             animate={{
-              opacity: activeStock ? 0.42 : 0.3,
+              opacity: activeStock ? 0.88 : 0.68,
               y: 0,
-              scale: 1,
+              scaleX: 1,
+              scaleY: displayMeta.scaleY,
             }}
-            exit={{ opacity: 0, y: -14, scale: 1.02 }}
+            exit={{ opacity: 0, y: -14, scaleX: 1.02, scaleY: displayMeta.scaleY * 1.02 }}
             transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display inline-block leading-none font-black tracking-[-0.03em] whitespace-nowrap uppercase"
+            className="font-display inline-block leading-none font-black tracking-[0.02em] whitespace-nowrap uppercase antialiased"
             style={{
               fontSize: displayMeta.fontSize,
               color:
@@ -179,9 +170,11 @@ export function EditorialMagazine({
                   ? '#000000'
                   : activeStock
                     ? activeStock.brandColor
-                    : '#64748B',
-              transform: `scaleY(${displayMeta.scaleY})`,
+                    : '#334155',
               transformOrigin: 'center center',
+              textRendering: 'geometricPrecision',
+              WebkitFontSmoothing: 'antialiased',
+              MozOsxFontSmoothing: 'grayscale',
             }}
           >
             {activeStock?.ticker === 'GOOGL'
