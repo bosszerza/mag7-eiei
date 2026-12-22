@@ -129,6 +129,15 @@ function DockLogoItem({
   );
 }
 
+const GOOGLE_LETTERS: { char: string; color: string }[] = [
+  { char: 'G', color: '#4285F4' },
+  { char: 'O', color: '#EA4335' },
+  { char: 'O', color: '#FBBC05' },
+  { char: 'G', color: '#4285F4' },
+  { char: 'L', color: '#34A853' },
+  { char: 'E', color: '#EA4335' },
+];
+
 export function EditorialMagazine({
   activeStock,
   onActiveStockChange,
@@ -156,7 +165,7 @@ export function EditorialMagazine({
             key={displayMeta.word}
             initial={{ opacity: 0, y: 18, scale: 0.97 }}
             animate={{
-              opacity: activeStock ? 0.21 : 0.16,
+              opacity: activeStock ? 0.42 : 0.3,
               y: 0,
               scale: 1,
             }}
@@ -165,12 +174,23 @@ export function EditorialMagazine({
             className="font-display inline-block leading-none font-black tracking-[-0.03em] whitespace-nowrap uppercase"
             style={{
               fontSize: displayMeta.fontSize,
-              color: activeStock ? activeStock.brandColor : '#64748B',
+              color:
+                activeStock?.ticker === 'MSFT'
+                  ? '#000000'
+                  : activeStock
+                    ? activeStock.brandColor
+                    : '#64748B',
               transform: `scaleY(${displayMeta.scaleY})`,
               transformOrigin: 'center center',
             }}
           >
-            {displayMeta.word}
+            {activeStock?.ticker === 'GOOGL'
+              ? GOOGLE_LETTERS.map((item, i) => (
+                  <span key={i} style={{ color: item.color }}>
+                    {item.char}
+                  </span>
+                ))
+              : displayMeta.word}
           </motion.span>
         </AnimatePresence>
       </div>

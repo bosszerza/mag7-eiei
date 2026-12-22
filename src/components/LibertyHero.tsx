@@ -14,8 +14,8 @@ interface LibertyHeroProps {
 const VIDEO_FILTER_MAP: Record<StockTicker, string> = {
   NVDA: 'hue-rotate(0deg) saturate(1.15) brightness(1.06) contrast(1.08)',
   AAPL: 'hue-rotate(0deg) saturate(0.08) brightness(1.08) contrast(1.08)',
-  MSFT: 'hue-rotate(0deg) saturate(0.12) brightness(1.06) contrast(1.08)',
-  GOOGL: 'hue-rotate(0deg) saturate(0.12) brightness(1.06) contrast(1.08)',
+  MSFT: 'hue-rotate(105deg) saturate(0.95) brightness(1.06) contrast(1.08)',
+  GOOGL: 'hue-rotate(120deg) saturate(0.95) brightness(1.06) contrast(1.08)',
   AMZN: 'hue-rotate(-68deg) saturate(1.25) brightness(1.06) contrast(1.08)',
   META: 'hue-rotate(135deg) saturate(1.25) brightness(1.06) contrast(1.08)',
   TSLA: 'hue-rotate(-95deg) saturate(1.3) brightness(1.06) contrast(1.08)',
@@ -29,14 +29,38 @@ function getVideoFilter(activeStock: StockProfile | null): string {
   return VIDEO_FILTER_MAP[activeStock.ticker] ?? DEFAULT_VIDEO_FILTER;
 }
 
-const MSFT_WING_GRADIENT =
-  'linear-gradient(180deg, transparent 23%, #F28B82 30%, #A8D88A 38%, #7CC4F8 47%, #FCE08B 55%, transparent 62%)';
+const MSFT_LEFT_WING_GRADIENT =
+  'linear-gradient(172deg, transparent 20%, #F25022 28%, #F25022 39%, #00A4EF 44%, #00A4EF 55%, transparent 63%)';
 
-const GOOGL_WING_GRADIENT =
-  'linear-gradient(180deg, transparent 22%, #F4A7B9 27%, #8E7CC3 33%, #EF767A 39%, #FDE68A 45%, #B7E1CD 51%, #80B3FF 57%, transparent 63%)';
+const MSFT_RIGHT_WING_GRADIENT =
+  'linear-gradient(188deg, transparent 20%, #7FBA00 28%, #7FBA00 39%, #FFB900 44%, #FFB900 55%, transparent 63%)';
 
-const INNER_WINGS_ONLY_MASK =
-  'radial-gradient(ellipse 9.5% 15.5% at 39.5% 41%, #000 32%, transparent 100%), radial-gradient(ellipse 9.5% 15.5% at 60.5% 41%, #000 32%, transparent 100%)';
+const GOOGL_LEFT_WING_GRADIENT =
+  'linear-gradient(145deg, transparent 18%, #EA4335 25%, #EA4335 33%, #FBBC05 39%, #34A853 45%, #4285F4 51%, #4285F4 60%, transparent 68%)';
+
+const GOOGL_RIGHT_WING_GRADIENT =
+  'linear-gradient(215deg, transparent 18%, #EA4335 25%, #EA4335 33%, #FBBC05 39%, #34A853 45%, #4285F4 51%, #4285F4 60%, transparent 68%)';
+
+const GOOGL_LEFT_WING_ROOT_MASK =
+  'radial-gradient(ellipse 11.5% 19.5% at 39% 43%, #000 28%, rgba(0,0,0,0.6) 60%, transparent 100%)';
+
+const GOOGL_RIGHT_WING_ROOT_MASK =
+  'radial-gradient(ellipse 11.5% 19.5% at 61% 43%, #000 28%, rgba(0,0,0,0.6) 60%, transparent 100%)';
+
+const MSFT_BODY_REFLECTION_GRADIENT =
+  'linear-gradient(165deg, transparent 12%, #F25022 24%, #7FBA00 44%, #00A4EF 64%, #FFB900 82%, transparent 94%)';
+
+const GOOGL_BODY_REFLECTION_GRADIENT =
+  'linear-gradient(165deg, transparent 12%, #EA4335 24%, #FBBC05 42%, #34A853 60%, #4285F4 78%, transparent 92%)';
+
+const BODY_ONLY_MASK =
+  'linear-gradient(to right, transparent 41%, black 44%, black 56%, transparent 59%)';
+
+const LEFT_WING_ROOT_MASK =
+  'radial-gradient(ellipse 11.5% 17.5% at 39% 41%, #000 28%, rgba(0,0,0,0.6) 60%, transparent 100%)';
+
+const RIGHT_WING_ROOT_MASK =
+  'radial-gradient(ellipse 11.5% 17.5% at 61% 41%, #000 28%, rgba(0,0,0,0.6) 60%, transparent 100%)';
 
 const TORSO_EXCLUSION_MASK =
   'linear-gradient(to right, black 0%, black 42%, transparent 44.5%, transparent 55.5%, black 58%, black 100%)';
@@ -65,8 +89,26 @@ export function LibertyHero({
 
   const isPrismBrand =
     activeStock?.ticker === 'MSFT' || activeStock?.ticker === 'GOOGL';
-  const prismGradient =
-    activeStock?.ticker === 'MSFT' ? MSFT_WING_GRADIENT : GOOGL_WING_GRADIENT;
+  const leftPrismGradient =
+    activeStock?.ticker === 'MSFT'
+      ? MSFT_LEFT_WING_GRADIENT
+      : GOOGL_LEFT_WING_GRADIENT;
+  const rightPrismGradient =
+    activeStock?.ticker === 'MSFT'
+      ? MSFT_RIGHT_WING_GRADIENT
+      : GOOGL_RIGHT_WING_GRADIENT;
+  const leftWingRootMask =
+    activeStock?.ticker === 'GOOGL'
+      ? GOOGL_LEFT_WING_ROOT_MASK
+      : LEFT_WING_ROOT_MASK;
+  const rightWingRootMask =
+    activeStock?.ticker === 'GOOGL'
+      ? GOOGL_RIGHT_WING_ROOT_MASK
+      : RIGHT_WING_ROOT_MASK;
+  const bodyReflectionGradient =
+    activeStock?.ticker === 'MSFT'
+      ? MSFT_BODY_REFLECTION_GRADIENT
+      : GOOGL_BODY_REFLECTION_GRADIENT;
 
   const boxSizeClass = occludeBackgroundColor
     ? 'h-[440px] sm:h-[520px] lg:h-[72dvh] lg:max-h-[640px]'
@@ -237,29 +279,37 @@ export function LibertyHero({
             />
           </div>
 
-          {/* 4-Color Partial Inner-Wing Prism Overlays for MSFT and GOOGL */}
+          {/* 4-Color Symmetrical Inner-Wing Prism Overlays for MSFT and GOOGL */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-20 mix-blend-multiply"
             style={{
               ...SILHOUETTE_MASK_STYLE,
-              opacity: isPrismBrand ? 0.68 : 0,
+              opacity: isPrismBrand ? 0.56 : 0,
               transition: 'opacity 0.4s ease',
             }}
           >
             <div
-              className="h-full w-full"
+              className="relative h-full w-full"
               style={{
                 maskImage: TORSO_EXCLUSION_MASK,
                 WebkitMaskImage: TORSO_EXCLUSION_MASK,
               }}
             >
               <div
-                className="h-full w-full"
+                className="absolute inset-0"
                 style={{
-                  background: prismGradient,
-                  maskImage: INNER_WINGS_ONLY_MASK,
-                  WebkitMaskImage: INNER_WINGS_ONLY_MASK,
+                  background: leftPrismGradient,
+                  maskImage: leftWingRootMask,
+                  WebkitMaskImage: leftWingRootMask,
+                }}
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: rightPrismGradient,
+                  maskImage: rightWingRootMask,
+                  WebkitMaskImage: rightWingRootMask,
                 }}
               />
             </div>
@@ -270,29 +320,76 @@ export function LibertyHero({
             className="pointer-events-none absolute inset-0 z-20 mix-blend-color"
             style={{
               ...SILHOUETTE_MASK_STYLE,
-              opacity: isPrismBrand ? 0.36 : 0,
+              opacity: isPrismBrand ? 0.52 : 0,
               transition: 'opacity 0.4s ease',
             }}
           >
             <div
-              className="h-full w-full"
+              className="relative h-full w-full"
               style={{
                 maskImage: TORSO_EXCLUSION_MASK,
                 WebkitMaskImage: TORSO_EXCLUSION_MASK,
               }}
             >
               <div
-                className="h-full w-full"
+                className="absolute inset-0"
                 style={{
-                  background: prismGradient,
-                  maskImage: INNER_WINGS_ONLY_MASK,
-                  WebkitMaskImage: INNER_WINGS_ONLY_MASK,
+                  background: leftPrismGradient,
+                  maskImage: leftWingRootMask,
+                  WebkitMaskImage: leftWingRootMask,
+                }}
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: rightPrismGradient,
+                  maskImage: rightWingRootMask,
+                  WebkitMaskImage: rightWingRootMask,
                 }}
               />
             </div>
           </div>
 
-          {/* Pastel Prism Glow on Torch Flame for MSFT & GOOGL */}
+          {/* Statue Body 4-Color Drapery Reflection for MSFT & GOOGL */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20 mix-blend-multiply"
+            style={{
+              ...SILHOUETTE_MASK_STYLE,
+              opacity: isPrismBrand ? 0.1 : 0,
+              transition: 'opacity 0.4s ease',
+            }}
+          >
+            <div
+              className="h-full w-full"
+              style={{
+                background: bodyReflectionGradient,
+                maskImage: BODY_ONLY_MASK,
+                WebkitMaskImage: BODY_ONLY_MASK,
+              }}
+            />
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20 mix-blend-color"
+            style={{
+              ...SILHOUETTE_MASK_STYLE,
+              opacity: isPrismBrand ? 0.18 : 0,
+              transition: 'opacity 0.4s ease',
+            }}
+          >
+            <div
+              className="h-full w-full"
+              style={{
+                background: bodyReflectionGradient,
+                maskImage: BODY_ONLY_MASK,
+                WebkitMaskImage: BODY_ONLY_MASK,
+              }}
+            />
+          </div>
+
+          {/* Authentic 4-Color Prism Glow on Torch Flame for MSFT & GOOGL */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute z-20 h-14 w-12 -translate-x-1/2 -translate-y-[65%] rounded-full mix-blend-color blur-[4px]"
@@ -301,8 +398,8 @@ export function LibertyHero({
               top: '7.8%',
               background:
                 activeStock?.ticker === 'MSFT'
-                  ? 'linear-gradient(180deg, #F28B82 0%, #A8D88A 35%, #7CC4F8 68%, #FCE08B 100%)'
-                  : 'linear-gradient(180deg, #F4A7B9 0%, #8E7CC3 22%, #EF767A 44%, #FDE68A 66%, #B7E1CD 84%, #80B3FF 100%)',
+                  ? 'conic-gradient(from 0deg, #7FBA00 0deg 90deg, #FFB900 90deg 180deg, #00A4EF 180deg 270deg, #F25022 270deg 360deg)'
+                  : 'linear-gradient(180deg, #EA4335 0%, #FBBC05 33%, #34A853 66%, #4285F4 100%)',
               opacity: isPrismBrand ? 0.85 : 0,
               transition: 'opacity 0.4s ease',
             }}
