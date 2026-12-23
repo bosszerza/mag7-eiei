@@ -7,7 +7,6 @@ import {
   Tooltip,
   XAxis,
 } from 'recharts';
-import { BarChart3 } from 'lucide-react';
 import type { StockProfile } from '../types/stock';
 
 interface FinancialMetricsProps {
@@ -15,7 +14,7 @@ interface FinancialMetricsProps {
 }
 
 export function FinancialMetrics({ stock }: FinancialMetricsProps) {
-  const { financials, brandColor, brandColorSoft } = stock;
+  const { financials, brandColor } = stock;
 
   const kpiCards = [
     {
@@ -65,35 +64,27 @@ export function FinancialMetrics({ stock }: FinancialMetricsProps) {
   ];
 
   return (
-    <section
-      id="financial-metrics"
-      className="card-editorial scroll-mt-24 rounded-3xl p-5 sm:p-6"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="flex h-8 w-8 items-center justify-center rounded-xl"
-            style={{ backgroundColor: brandColorSoft, color: brandColor }}
-          >
-            <BarChart3 className="h-4 w-4" />
-          </span>
-          <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">
-            งบการเงินย่อ (Key Financial Metrics - 4 ไตรมาสล่าสุด)
+    <section id="financial-metrics" className="scroll-mt-24">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200/75 pb-4">
+        <div>
+          <h2 className="font-display text-lg font-bold tracking-tight text-slate-950">
+            งบการเงินย่อ
           </h2>
+          <p className="mt-0.5 text-xs text-slate-400">แนวโน้ม 4 ไตรมาสล่าสุด</p>
         </div>
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">
+        <span className="text-xs font-medium text-slate-400">
           {financials.latestPeriod}
         </span>
       </div>
 
-      {/* 4 KPI Cards in 1 Horizontal Row on Desktop */}
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {/* 4 KPI Cards in Clean 2x2 Grid */}
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {kpiCards.map((card) => {
           const isPositive = card.delta.startsWith('+');
           return (
             <div
               key={card.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/50 p-3.5 transition-colors hover:border-slate-300/90 hover:bg-white"
+              className="flex flex-col justify-between rounded-2xl border border-slate-200/75 bg-[#FAF9F6]/65 p-4 transition-colors hover:border-slate-300/90 hover:bg-white"
             >
               <div>
                 <p className="truncate text-[11px] font-medium text-slate-500">
@@ -150,6 +141,7 @@ export function FinancialMetrics({ stock }: FinancialMetricsProps) {
                         fill={card.color}
                         radius={[5, 5, 2, 2]}
                         barSize={18}
+                        isAnimationActive={false}
                       />
                     </BarChart>
                   ) : (
@@ -193,6 +185,7 @@ export function FinancialMetrics({ stock }: FinancialMetricsProps) {
                         dataKey={card.dataKey}
                         stroke={card.color}
                         strokeWidth={2}
+                        isAnimationActive={false}
                         fill={`url(#grad-${stock.ticker}-${card.id})`}
                         dot={{ r: 3, fill: '#ffffff', stroke: card.color, strokeWidth: 1.8 }}
                         activeDot={{ r: 4.5, fill: card.color }}

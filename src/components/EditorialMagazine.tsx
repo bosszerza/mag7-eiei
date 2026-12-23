@@ -1,22 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Sparkles, ArrowRight } from 'lucide-react';
 import { ALL_STOCKS } from '../data/stocks';
 import type { StockProfile, StockTicker } from '../types/stock';
 import { LibertyHero } from './LibertyHero';
 import { TopographyBackground } from './backgrounds/TopographyBackground';
-import { GrainientBackground } from './backgrounds/GrainientBackground';
-import { DotGridBackground } from './backgrounds/DotGridBackground';
-
-type EditorialBgMode = 'topography' | 'grainient' | 'dotgrid' | 'none';
-
-const EDITORIAL_BG_OPTIONS: { id: EditorialBgMode; label: string }[] = [
-  { id: 'topography', label: 'Topography' },
-  { id: 'grainient', label: 'Grainient' },
-  { id: 'dotgrid', label: 'Dot Grid' },
-  { id: 'none', label: 'Plain' },
-];
+import { usePageTransition } from '../context/PageTransitionContext';
 
 interface EditorialMagazineProps {
   activeStock: StockProfile | null;
@@ -50,15 +39,20 @@ function DockLogoItem({
   stock,
   isActive,
   onSelect,
+  onNavigate,
+  isLeaving,
 }: {
   stock: StockProfile;
   isActive: boolean;
   onSelect: (stock: StockProfile | null) => void;
+  onNavigate: (stock: StockProfile) => void;
+  isLeaving: boolean;
 }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const logoSrc = DOCK_LOGO_MAP[stock.ticker];
 
   const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isLeaving) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -69,16 +63,31 @@ function DockLogoItem({
   };
 
   const handleLeave = () => {
+    if (isLeaving) return;
     setTilt({ rx: 0, ry: 0 });
     onSelect(null);
+  };
+
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onSelect(stock);
+    onNavigate(stock);
   };
 
   return (
     <Link
       to={`/stock/${stock.ticker}`}
       aria-label={`${stock.name} (${stock.ticker})`}
-      onMouseEnter={() => onSelect(stock)}
-      onFocus={() => onSelect(stock)}
+      onClick={handleClick}
+      onMouseEnter={() => {
+        if (!isLeaving) onSelect(stock);
+      }}
+      onFocus={() => {
+        if (!isLeaving) onSelect(stock);
+      }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleLeave}
       onBlur={handleLeave}
@@ -197,6 +206,18 @@ const PALETTES_3D: Record<StockTicker, Palette3D> = {
   },
 };
 
+const MSFT_QUAD_PALETTES: Palette3D[] = [
+  { front: '#F25022', sideStart: [189, 51, 14], sideEnd: [96, 20, 4] },   // M - Red-Orange
+  { front: '#F25022', sideStart: [189, 51, 14], sideEnd: [96, 20, 4] },   // I - Red-Orange
+  { front: '#7FBA00', sideStart: [92, 138, 0], sideEnd: [41, 66, 0] },    // C - Green
+  { front: '#7FBA00', sideStart: [92, 138, 0], sideEnd: [41, 66, 0] },    // R - Green
+  { front: '#00A4EF', sideStart: [0, 118, 178], sideEnd: [0, 52, 88] },   // O - Blue
+  { front: '#00A4EF', sideStart: [0, 118, 178], sideEnd: [0, 52, 88] },   // S - Blue
+  { front: '#FFB900', sideStart: [199, 138, 0], sideEnd: [102, 68, 0] },  // O - Yellow
+  { front: '#FFB900', sideStart: [199, 138, 0], sideEnd: [102, 68, 0] },  // F - Yellow
+  { front: '#FFB900', sideStart: [199, 138, 0], sideEnd: [102, 68, 0] },  // T - Yellow
+];
+
 const GOOGLE_LETTER_PALETTES: Palette3D[] = [
   { front: '#4285F4', sideStart: [39, 95, 194], sideEnd: [16, 49, 112] }, // G
   { front: '#EA4335', sideStart: [184, 42, 30], sideEnd: [99, 17, 10] },  // O
@@ -211,21 +232,21 @@ const STOCK_3D_WORD_MAP: Record<StockTicker, Stock3DWordConfig> = {
   META: {
     fontSize: 'clamp(116px, 20vw, 340px)',
     scaleY: 1.26,
-    slices: 28,
-    sliceStep: 2.0,
+    slices: 14,
+    sliceStep: 3.8,
     palette: PALETTES_3D.META,
     letters: [
       { char: 'M', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.075em]', shadowOffsetX: -12, scale: 1.04 },
-      { char: 'E', rotateY: 22, rotateX: -3.5, translateY: 0, marginClass: 'mr-[1.5cm]', shadowOffsetX: -9, scale: 1.0 },
+      { char: 'E', rotateY: 22, rotateX: -3.5, translateY: 0, marginClass: 'mr-[3cm]', shadowOffsetX: -9, scale: 1.0 },
       { char: 'T', rotateY: -22, rotateX: -3.5, translateY: 0, marginClass: 'ml-[1.5cm]', shadowOffsetX: 9, scale: 1.0 },
       { char: 'A', rotateY: -26, rotateX: -3, translateY: 10, marginClass: '-ml-[0.075em]', shadowOffsetX: 12, scale: 1.04 },
     ],
   },
   NVDA: {
-    fontSize: 'clamp(96px, 16.4vw, 278px)',
-    scaleY: 1.28,
-    slices: 24,
-    sliceStep: 1.85,
+    fontSize: 'clamp(116px, 20vw, 340px)',
+    scaleY: 1.26,
+    slices: 14,
+    sliceStep: 3.8,
     palette: PALETTES_3D.NVDA,
     letters: [
       { char: 'N', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.06em]', shadowOffsetX: -11, scale: 1.04 },
@@ -237,10 +258,10 @@ const STOCK_3D_WORD_MAP: Record<StockTicker, Stock3DWordConfig> = {
     ],
   },
   AAPL: {
-    fontSize: 'clamp(104px, 17.8vw, 302px)',
-    scaleY: 1.28,
-    slices: 26,
-    sliceStep: 1.9,
+    fontSize: 'clamp(116px, 20vw, 340px)',
+    scaleY: 1.26,
+    slices: 14,
+    sliceStep: 3.8,
     palette: PALETTES_3D.AAPL,
     letters: [
       { char: 'A', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.065em]', shadowOffsetX: -12, scale: 1.04 },
@@ -251,28 +272,28 @@ const STOCK_3D_WORD_MAP: Record<StockTicker, Stock3DWordConfig> = {
     ],
   },
   MSFT: {
-    fontSize: 'clamp(68px, 11.4vw, 192px)',
-    scaleY: 1.34,
-    slices: 20,
-    sliceStep: 1.55,
+    fontSize: 'clamp(74px, 12.2vw, 206px)',
+    scaleY: 1.32,
+    slices: 12,
+    sliceStep: 3.0,
     palette: PALETTES_3D.MSFT,
     letters: [
-      { char: 'M', rotateY: 26, rotateX: -2.8, translateY: 12, marginClass: '-mr-[0.045em]', shadowOffsetX: -9, scale: 1.05 },
-      { char: 'I', rotateY: 23, rotateX: -3.0, translateY: 7, marginClass: '-mr-[0.035em]', shadowOffsetX: -7, scale: 1.02 },
-      { char: 'C', rotateY: 20, rotateX: -3.2, translateY: 3, marginClass: '-mr-[0.03em]', shadowOffsetX: -6, scale: 1.0 },
-      { char: 'R', rotateY: 16, rotateX: -3.4, translateY: -1, marginClass: 'mr-[0.02em]', shadowOffsetX: -4, scale: 0.98 },
-      { char: 'O', rotateY: 0, rotateX: -3.5, translateY: -4, marginClass: 'mx-[0.04em]', shadowOffsetX: 0, scale: 0.96 },
-      { char: 'S', rotateY: -16, rotateX: -3.4, translateY: -1, marginClass: 'ml-[0.02em]', shadowOffsetX: 4, scale: 0.98 },
-      { char: 'O', rotateY: -20, rotateX: -3.2, translateY: 3, marginClass: '-ml-[0.03em]', shadowOffsetX: 6, scale: 1.0 },
-      { char: 'F', rotateY: -23, rotateX: -3.0, translateY: 7, marginClass: '-ml-[0.035em]', shadowOffsetX: 7, scale: 1.02 },
-      { char: 'T', rotateY: -26, rotateX: -2.8, translateY: 12, marginClass: '-ml-[0.045em]', shadowOffsetX: 9, scale: 1.05 },
+      { char: 'M', rotateY: 26, rotateX: -2.8, translateY: 12, marginClass: '-mr-[0.045em]', shadowOffsetX: -9, scale: 1.05, palette: MSFT_QUAD_PALETTES[0] },
+      { char: 'I', rotateY: 23, rotateX: -3.0, translateY: 7, marginClass: '-mr-[0.035em]', shadowOffsetX: -7, scale: 1.02, palette: MSFT_QUAD_PALETTES[1] },
+      { char: 'C', rotateY: 20, rotateX: -3.2, translateY: 3, marginClass: '-mr-[0.03em]', shadowOffsetX: -6, scale: 1.0, palette: MSFT_QUAD_PALETTES[2] },
+      { char: 'R', rotateY: 16, rotateX: -3.4, translateY: -1, marginClass: 'mr-[0.02em]', shadowOffsetX: -4, scale: 0.98, palette: MSFT_QUAD_PALETTES[3] },
+      { char: 'O', rotateY: 0, rotateX: -3.5, translateY: -4, marginClass: 'mx-[0.04em]', shadowOffsetX: 0, scale: 0.96, palette: MSFT_QUAD_PALETTES[4] },
+      { char: 'S', rotateY: -16, rotateX: -3.4, translateY: -1, marginClass: 'ml-[0.02em]', shadowOffsetX: 4, scale: 0.98, palette: MSFT_QUAD_PALETTES[5] },
+      { char: 'O', rotateY: -20, rotateX: -3.2, translateY: 3, marginClass: '-ml-[0.03em]', shadowOffsetX: 6, scale: 1.0, palette: MSFT_QUAD_PALETTES[6] },
+      { char: 'F', rotateY: -23, rotateX: -3.0, translateY: 7, marginClass: '-ml-[0.035em]', shadowOffsetX: 7, scale: 1.02, palette: MSFT_QUAD_PALETTES[7] },
+      { char: 'T', rotateY: -26, rotateX: -2.8, translateY: 12, marginClass: '-ml-[0.045em]', shadowOffsetX: 9, scale: 1.05, palette: MSFT_QUAD_PALETTES[8] },
     ],
   },
   GOOGL: {
-    fontSize: 'clamp(92px, 15.6vw, 266px)',
-    scaleY: 1.28,
-    slices: 24,
-    sliceStep: 1.85,
+    fontSize: 'clamp(116px, 20vw, 340px)',
+    scaleY: 1.26,
+    slices: 14,
+    sliceStep: 3.8,
     palette: PALETTES_3D.GOOGL,
     letters: [
       { char: 'G', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.055em]', shadowOffsetX: -11, scale: 1.04, palette: GOOGLE_LETTER_PALETTES[0] },
@@ -284,10 +305,10 @@ const STOCK_3D_WORD_MAP: Record<StockTicker, Stock3DWordConfig> = {
     ],
   },
   AMZN: {
-    fontSize: 'clamp(90px, 15.2vw, 258px)',
-    scaleY: 1.28,
-    slices: 24,
-    sliceStep: 1.85,
+    fontSize: 'clamp(116px, 20vw, 340px)',
+    scaleY: 1.26,
+    slices: 14,
+    sliceStep: 3.8,
     palette: PALETTES_3D.AMZN,
     letters: [
       { char: 'A', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.055em]', shadowOffsetX: -11, scale: 1.04 },
@@ -299,17 +320,17 @@ const STOCK_3D_WORD_MAP: Record<StockTicker, Stock3DWordConfig> = {
     ],
   },
   TSLA: {
-    fontSize: 'clamp(104px, 17.8vw, 302px)',
-    scaleY: 1.28,
-    slices: 26,
-    sliceStep: 1.9,
+    fontSize: 'clamp(116px, 20vw, 340px)',
+    scaleY: 1.26,
+    slices: 14,
+    sliceStep: 3.8,
     palette: PALETTES_3D.TSLA,
     letters: [
-      { char: 'T', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.065em]', shadowOffsetX: -12, scale: 1.04 },
-      { char: 'E', rotateY: 21, rotateX: -3.5, translateY: 2, marginClass: 'mr-[0.02em]', shadowOffsetX: -8, scale: 1.0 },
-      { char: 'S', rotateY: 0, rotateX: -3.5, translateY: -4, marginClass: 'mx-[0.03em]', shadowOffsetX: 0, scale: 0.97 },
-      { char: 'L', rotateY: -21, rotateX: -3.5, translateY: 2, marginClass: 'ml-[0.02em]', shadowOffsetX: 8, scale: 1.0 },
-      { char: 'A', rotateY: -26, rotateX: -3, translateY: 10, marginClass: '-ml-[0.065em]', shadowOffsetX: 12, scale: 1.04 },
+      { char: 'T', rotateY: 26, rotateX: -3, translateY: 10, marginClass: 'mr-[0.01em]', shadowOffsetX: -12, scale: 1.04 },
+      { char: 'E', rotateY: 23, rotateX: -3.2, translateY: 4, marginClass: '-mr-[0.03em]', shadowOffsetX: -9, scale: 1.01 },
+      { char: 'S', rotateY: 20, rotateX: -3.5, translateY: -2, marginClass: 'mr-[2.2cm]', shadowOffsetX: -7, scale: 0.99 },
+      { char: 'L', rotateY: -21, rotateX: -3.5, translateY: -2, marginClass: 'ml-[1cm]', shadowOffsetX: 8, scale: 0.99 },
+      { char: 'A', rotateY: -26, rotateX: -3, translateY: 10, marginClass: 'ml-[0.02em] mr-[3cm]', shadowOffsetX: 12, scale: 1.04 },
     ],
   },
 };
@@ -355,14 +376,14 @@ function Stock3DDisplayWord({ ticker }: { ticker: StockTicker }) {
               perspectiveOrigin: '50% 55%',
             }}
           >
-            {/* Grounded Studio Contact Shadow pinned directly at the visual letter baseline */}
+            {/* Grounded Studio Contact Shadow (pure radial-gradient, zero expensive CSS blur) */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-[0.11em] left-1/2 -z-10 h-[0.075em] w-[0.92em] rounded-full blur-[6px]"
+              className="pointer-events-none absolute bottom-[0.1em] left-1/2 -z-10 h-[0.095em] w-[0.98em] rounded-full"
               style={{
                 transform: `translateX(calc(-50% + ${cfg.shadowOffsetX}px)) translateY(${cfg.translateY}px)`,
                 background:
-                  'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.24) 0%, rgba(15, 23, 42, 0.08) 55%, transparent 80%)',
+                  'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.08) 44%, transparent 74%)',
               }}
             />
 
@@ -416,10 +437,13 @@ export function EditorialMagazine({
   activeStock,
   onActiveStockChange,
 }: EditorialMagazineProps) {
-  const [bgMode, setBgMode] = useState<EditorialBgMode>('topography');
+  const { transitionState, triggerStockTransition } = usePageTransition();
 
-  const displayMeta = activeStock
-    ? EDITORIAL_WORD_MAP[activeStock.ticker]
+  const isLeaving = transitionState.phase === 'leaving';
+  const effectiveStock = isLeaving && transitionState.stock ? transitionState.stock : activeStock;
+
+  const displayMeta = effectiveStock
+    ? EDITORIAL_WORD_MAP[effectiveStock.ticker]
     : {
         word: 'MAGNIFICENT',
         fontSize: 'clamp(80px, 12.6vw, 220px)',
@@ -431,67 +455,29 @@ export function EditorialMagazine({
       className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden"
       style={{ backgroundColor: '#FAF9F6' }}
     >
-      {/* Background Layer (z-0): Swappable React Bits-style Backgrounds */}
-      {bgMode === 'topography' && (
-        <TopographyBackground
-          color="#64748B"
-          accentColor={activeStock?.brandColor ?? null}
-          className="z-0"
-        />
-      )}
-      {bgMode === 'grainient' && (
-        <GrainientBackground
-          accentColor={activeStock?.brandColor ?? null}
-          className="z-0"
-        />
-      )}
-      {bgMode === 'dotgrid' && (
-        <DotGridBackground
-          baseColor="#C6C4BC"
-          activeColor={activeStock?.brandColor ?? null}
-          className="z-0"
-        />
-      )}
+      {/* Background Layer (z-0): Topography */}
+      <TopographyBackground
+        color="#64748B"
+        accentColor={effectiveStock?.brandColor ?? null}
+        paused={isLeaving}
+        className="z-0"
+      />
 
-      {/* Temporary Top-Right Background Switcher Pill (z-50) */}
-      <div
-        role="group"
-        aria-label="สลับพื้นหลัง React Bits"
-        className="fixed top-[82px] right-5 z-50 flex items-center gap-1 rounded-full border border-slate-200/85 bg-white/88 p-1 shadow-md backdrop-blur-xl"
-      >
-        <span className="hidden px-2 text-[10px] font-semibold tracking-wider text-slate-400 uppercase sm:inline">
-          BG
-        </span>
-        {EDITORIAL_BG_OPTIONS.map((opt) => {
-          const isSelected = bgMode === opt.id;
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setBgMode(opt.id)}
-              className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                isSelected
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {opt.label}
-            </button>
-          );
-        })}
-      </div>
       {/* Back Layer (z-10): Monumental Full-Width Tall Display Typography */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-0 z-10 flex items-center justify-center select-none ${
-          activeStock
+          effectiveStock
             ? 'top-[56%] -translate-y-1/2 overflow-visible px-6 py-8'
             : 'top-[42%] -translate-y-1/2 overflow-hidden'
         }`}
       >
         <AnimatePresence mode="wait">
-          {activeStock ? (
-            <Stock3DDisplayWord key={`${activeStock.ticker}-3D`} ticker={activeStock.ticker} />
+          {effectiveStock ? (
+            <Stock3DDisplayWord
+              key={`${effectiveStock.ticker}-3D`}
+              ticker={effectiveStock.ticker}
+            />
           ) : (
             <motion.span
               key={displayMeta.word}
@@ -523,7 +509,7 @@ export function EditorialMagazine({
       {/* Middle Layer (z-20): Statue of Liberty Centerpiece (un-isolated for mix-blend-multiply) */}
       <div className="pointer-events-none relative flex min-h-0 w-full flex-1 items-center justify-center">
         <LibertyHero
-          activeStock={activeStock}
+          activeStock={effectiveStock}
           occludeBackgroundColor="#FAF9F6"
           paddingTopClass="pt-5"
         />
@@ -538,57 +524,13 @@ export function EditorialMagazine({
           <DockLogoItem
             key={stock.ticker}
             stock={stock}
-            isActive={activeStock?.ticker === stock.ticker}
+            isActive={effectiveStock?.ticker === stock.ticker}
             onSelect={onActiveStockChange}
+            onNavigate={triggerStockTransition}
+            isLeaving={isLeaving}
           />
         ))}
       </nav>
-
-      {/* Minimalist Editorial AI News Preview Strip (Bottom-Left, z-40) */}
-      <div className="pointer-events-none fixed bottom-4 left-5 z-40 max-w-[calc(100vw-210px)]">
-        <AnimatePresence mode="wait">
-          {activeStock ? (
-            <motion.div
-              key={activeStock.ticker}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={{ duration: 0.2 }}
-              className="flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-white/90 px-4 py-2 text-xs shadow-lg backdrop-blur-xl"
-            >
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: activeStock.brandColor }}
-              />
-              <span className="font-display shrink-0 font-extrabold text-slate-900">
-                {activeStock.ticker}
-              </span>
-              <span className="truncate text-slate-600">
-                <Sparkles
-                  className="mr-1 inline h-3 w-3 align-text-top"
-                  style={{ color: activeStock.brandColor }}
-                />
-                {activeStock.hoverTeaser}
-              </span>
-              <span className="hidden shrink-0 items-center gap-1 font-bold text-slate-900 sm:inline-flex">
-                คลิกเพื่อดูวิเคราะห์
-                <ArrowRight className="h-3 w-3" />
-              </span>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="idle-hint"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="hidden rounded-full border border-slate-200/60 bg-white/75 px-3.5 py-1.5 text-[11px] text-slate-500 backdrop-blur-md md:block"
-            >
-              ชี้โลโก้เพื่อดูพรีวิวข่าว AI • คลิกคบเพลิงเพื่อดูภาพรวมวันนี้
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
     </div>
   );
 }

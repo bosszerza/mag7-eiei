@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-import { Lightbulb, PieChart as PieIcon } from 'lucide-react';
+import { PieChart, Pie, Cell, Tooltip } from 'recharts';
+import { Lightbulb } from 'lucide-react';
 import type { StockProfile } from '../types/stock';
 import { SegmentVisual } from './SegmentVisual';
 
@@ -22,80 +22,71 @@ export function RevenueMix({ stock }: RevenueMixProps) {
           : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5';
 
   return (
-    <section
-      id="revenue-mix"
-      className="card-editorial scroll-mt-24 rounded-3xl p-5 sm:p-6"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="flex h-8 w-8 items-center justify-center rounded-xl"
-            style={{ backgroundColor: stock.brandColorSoft, color: stock.brandColor }}
-          >
-            <PieIcon className="h-4 w-4" />
-          </span>
-          <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">
-            ข้อมูลพื้นฐาน &amp; สัดส่วนรายได้ (Business Model &amp; Revenue Mix)
+    <section id="revenue-mix" className="scroll-mt-24">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200/75 pb-4">
+        <div>
+          <h2 className="font-display text-lg font-bold tracking-tight text-slate-950">
+            สัดส่วนรายได้
           </h2>
+          <p className="mt-0.5 text-xs text-slate-400">{stock.sector}</p>
         </div>
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">
+        <span className="text-xs font-medium text-slate-400">
           {stock.financials.latestPeriod}
         </span>
       </div>
 
-      {/* Concise 1-2 line Business Summary */}
-      <p className="mt-2.5 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
+      {/* Concise Business Summary */}
+      <p className="mt-4 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
         {stock.businessSummary}
       </p>
 
       {/* Clean Horizontal Visual Row: Donut Chart (Left) + Product/Service Cards (Right) */}
-      <div className="mt-4 flex flex-col items-center gap-5 md:flex-row md:items-center">
-        {/* Interactive Recharts Donut Chart (148x148) */}
+      <div className="mt-6 flex flex-col items-center gap-6 md:flex-row md:items-center">
+        {/* Interactive Recharts Donut Chart (148x148 — fixed dimensions skip ResizeObserver reflow) */}
         <div className="relative h-[148px] w-[148px] shrink-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={stock.revenueMix}
-                dataKey="share"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                innerRadius={44}
-                outerRadius={66}
-                paddingAngle={2.5}
-                strokeWidth={0}
-                onMouseEnter={(_, idx) => setActiveIndex(idx)}
-              >
-                {stock.revenueMix.map((entry, idx) => (
-                  <Cell
-                    key={entry.name}
-                    fill={entry.color}
-                    opacity={activeIndex === idx ? 1 : 0.58}
-                    style={{
-                      cursor: 'pointer',
-                      transition: 'opacity 200ms ease',
-                    }}
-                  />
-                ))}
-              </Pie>
-              <Tooltip
-                formatter={(value: number, name: string, props) => {
-                  const rev = (props?.payload as { revenueB?: number } | undefined)?.revenueB;
-                  return [
-                    rev !== undefined ? `${value}% ($${rev.toFixed(1)}B)` : `${value}%`,
-                    name,
-                  ];
-                }}
-                contentStyle={{
-                  borderRadius: '12px',
-                  border: '1px solid #e2e8f0',
-                  boxShadow: '0 10px 25px -8px rgba(15,23,42,0.14)',
-                  fontSize: '12px',
-                  padding: '6px 10px',
-                }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+          <PieChart width={148} height={148}>
+            <Pie
+              data={stock.revenueMix}
+              dataKey="share"
+              nameKey="name"
+              cx="50%"
+              cy="50%"
+              innerRadius={44}
+              outerRadius={66}
+              paddingAngle={2.5}
+              strokeWidth={0}
+              isAnimationActive={false}
+              onMouseEnter={(_, idx) => setActiveIndex(idx)}
+            >
+              {stock.revenueMix.map((entry, idx) => (
+                <Cell
+                  key={entry.name}
+                  fill={entry.color}
+                  opacity={activeIndex === idx ? 1 : 0.58}
+                  style={{
+                    cursor: 'pointer',
+                    transition: 'opacity 200ms ease',
+                  }}
+                />
+              ))}
+            </Pie>
+            <Tooltip
+              formatter={(value: number, name: string, props) => {
+                const rev = (props?.payload as { revenueB?: number } | undefined)?.revenueB;
+                return [
+                  rev !== undefined ? `${value}% ($${rev.toFixed(1)}B)` : `${value}%`,
+                  name,
+                ];
+              }}
+              contentStyle={{
+                borderRadius: '12px',
+                border: '1px solid #e2e8f0',
+                boxShadow: '0 10px 25px -8px rgba(15,23,42,0.14)',
+                fontSize: '12px',
+                padding: '6px 10px',
+              }}
+            />
+          </PieChart>
 
           {/* Center % Readout */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -163,13 +154,13 @@ export function RevenueMix({ stock }: RevenueMixProps) {
         </div>
       </div>
 
-      {/* Bottom Pale-Yellow Insight Callout Bar */}
-      <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/90 px-4 py-2.5 text-xs leading-relaxed text-amber-950 sm:text-[13px]">
-        <Lightbulb className="h-4 w-4 shrink-0 text-amber-600" />
+      {/* Subtle Bottom Insight Strip */}
+      <div className="mt-6 flex items-start gap-2.5 border-t border-slate-200/75 pt-5 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
+        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
         <p>
-          <strong className="font-bold">{stock.revenueHighlightTitle}</strong>
+          <strong className="font-semibold text-slate-900">{stock.revenueHighlightTitle}</strong>
           {' — '}
-          <span className="text-amber-900/90">{stock.revenueHighlightBody}</span>
+          <span>{stock.revenueHighlightBody}</span>
         </p>
       </div>
     </section>

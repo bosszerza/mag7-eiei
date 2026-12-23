@@ -18,11 +18,8 @@ export function Navbar() {
 
   const handleSectionLink = (sectionId: string) => {
     if (location.pathname.startsWith('/stock/')) {
-      const el = document.getElementById(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
+      navigate(`${location.pathname}#${sectionId}`);
+      return;
     }
     navigate(`/stock/NVDA#${sectionId}`);
   };

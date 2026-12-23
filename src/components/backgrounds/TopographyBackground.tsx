@@ -13,6 +13,8 @@ interface TopographyBackgroundProps {
   majorLines?: boolean;
   /** Drift animation speed */
   speed?: number;
+  /** Pause animation loop during page transitions */
+  paused?: boolean;
   className?: string;
 }
 
@@ -24,18 +26,24 @@ interface TopographyBackgroundProps {
 export function TopographyBackground({
   color = '#64748B',
   accentColor = null,
-  lineCount = 18,
+  lineCount = 13,
   lineWidth = 1.0,
   majorLines = true,
   speed = 0.22,
+  paused = false,
   className = '',
 }: TopographyBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const accentRef = useRef<string | null>(accentColor);
+  const pausedRef = useRef<boolean>(paused);
 
   useEffect(() => {
     accentRef.current = accentColor;
   }, [accentColor]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -61,7 +69,7 @@ export function TopographyBackground({
       const parent = canvas.parentElement;
       if (!parent) return;
       const rect = parent.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.floor(width * dpr);
@@ -140,15 +148,32 @@ export function TopographyBackground({
       return v;
     };
 
+    let lastDrawTs = 0;
+
     const drawFrame = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      if (!prefersReduced) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
+
+      if (pausedRef.current) {
+        lastTs = now;
+        return;
+      }
+
+      // Throttle to ~30fps: silky smooth for slow drift while cutting CPU usage in half
+      if (lastDrawTs !== 0 && now - lastDrawTs < 33) {
+        return;
+      }
+      lastDrawTs = now;
+
+      const dt = Math.min(0.06, (now - lastTs) / 1000);
       lastTs = now;
       if (!prefersReduced) {
         time += dt * speed;
       }
 
-      pointer.x += (pointer.tx - pointer.x) * 0.06;
-      pointer.y += (pointer.ty - pointer.y) * 0.06;
+      pointer.x += (pointer.tx - pointer.x) * 0.08;
+      pointer.y += (pointer.ty - pointer.y) * 0.08;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -160,8 +185,8 @@ export function TopographyBackground({
       const strokeG = Math.round(baseRgb[1] * 0.65 + tintRgb[1] * 0.35);
       const strokeB = Math.round(baseRgb[2] * 0.65 + tintRgb[2] * 0.35);
 
-      const cols = Math.max(48, Math.floor(width / 22));
-      const rows = Math.max(30, Math.floor(height / 22));
+      const cols = Math.max(32, Math.floor(width / 34));
+      const rows = Math.max(20, Math.floor(height / 34));
       const cellW = width / cols;
       const cellH = height / rows;
 
@@ -282,10 +307,6 @@ export function TopographyBackground({
       veil.addColorStop(1, 'rgba(250, 249, 246, 0)');
       ctx.fillStyle = veil;
       ctx.fillRect(0, 0, width, height);
-
-      if (!prefersReduced) {
-        rafId = requestAnimationFrame(drawFrame);
-      }
     };
 
     resize();

@@ -1,4 +1,5 @@
-import { Sparkles, Layers } from 'lucide-react';
+import { useState } from 'react';
+import { Layers } from 'lucide-react';
 import type { StockProfile } from '../types/stock';
 
 interface AiNewsListProps {
@@ -6,38 +7,39 @@ interface AiNewsListProps {
 }
 
 export function AiNewsList({ stock }: AiNewsListProps) {
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   return (
-    <section
-      id="ai-news"
-      className="card-editorial scroll-mt-24 rounded-3xl p-5 sm:p-6"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="flex h-8 w-8 items-center justify-center rounded-xl"
-            style={{ backgroundColor: stock.brandColorSoft, color: stock.brandColor }}
-          >
-            <Sparkles className="h-4 w-4" />
-          </span>
-          <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">
-            ข่าวสารล่าสุด &amp; AI ย่อยผลกระทบ (เชื่อมโยงสัดส่วนรายได้)
+    <section id="ai-news" className="scroll-mt-24">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200/75 pb-4">
+        <div>
+          <h2 className="font-display text-lg font-bold tracking-tight text-slate-950">
+            ข่าว AI ล่าสุด
           </h2>
+          <p className="mt-0.5 text-xs text-slate-400">
+            สรุปผลกระทบต่อกลุ่มธุรกิจหลักของ {stock.shortName}
+          </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">
-          <Sparkles className="h-3 w-3 text-amber-500" />
-          AI Educational Digest
+        <span className="text-xs font-medium text-slate-400">
+          {stock.aiNews.length} ข่าวสำคัญ
         </span>
       </div>
 
-      <div className="mt-4 divide-y divide-slate-100">
+      <div className="mt-2 divide-y divide-slate-200/70">
         {stock.aiNews.map((item) => {
           const isBullish = item.sentiment === 'bullish';
+          const isExpanded = Boolean(expandedIds[item.id]);
+
           return (
             <article
               key={item.id}
-              className="group flex items-start gap-3.5 py-3.5 first:pt-1 last:pb-0 sm:gap-4"
+              className="group flex items-start gap-4 py-5 first:pt-4 last:pb-0"
             >
-              {/* Square Editorial Thumbnail */}
+              {/* Clean Editorial Thumbnail */}
               <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-[72px] sm:w-[72px]">
                 <img
                   src={item.image}
@@ -49,17 +51,12 @@ export function AiNewsList({ stock }: AiNewsListProps) {
 
               {/* Right Content */}
               <div className="min-w-0 flex-1">
-                {/* Top Line: Bold Thai Headline + Inline Sentiment & Affected Segment Badges */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <h3 className="font-display text-sm leading-snug font-bold text-slate-900 sm:text-[15px]">
-                    {item.title}
-                  </h3>
-
+                <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
                       isBullish
-                        ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70'
-                        : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200/80'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-amber-50 text-amber-800'
                     }`}
                   >
                     <span
@@ -67,26 +64,37 @@ export function AiNewsList({ stock }: AiNewsListProps) {
                         isBullish ? 'bg-emerald-500' : 'bg-amber-500'
                       }`}
                     />
-                    {isBullish ? 'เชิงบวก (Bullish)' : 'ระวัง (Caution)'}
+                    {isBullish ? 'เชิงบวก' : 'เฝ้าระวัง'}
                   </span>
 
-                  <span
-                    className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                    style={{
-                      backgroundColor: `${stock.brandColor}14`,
-                      color: stock.brandColor === '#555555' ? '#334155' : stock.brandColor,
-                    }}
-                  >
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
                     <Layers className="h-3 w-3" />
-                    กระทบกลุ่มรายได้: {item.affectedSegment}
+                    {item.affectedSegment}
                   </span>
+
+                  <span className="text-[11px] text-slate-300">·</span>
+                  <span className="text-[11px] text-slate-400">{item.date}</span>
                 </div>
 
-                {/* Second Line: Factual AI Summary */}
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
-                  <span className="font-semibold text-slate-800">AI Summary: </span>
+                <h3 className="font-display mt-1.5 text-sm leading-snug font-bold text-slate-900 sm:text-[15px]">
+                  {item.title}
+                </h3>
+
+                <p
+                  className={`mt-1.5 text-xs leading-relaxed text-slate-500 sm:text-[13px] ${
+                    isExpanded ? '' : 'line-clamp-2'
+                  }`}
+                >
                   {item.aiSummary}
                 </p>
+
+                <button
+                  type="button"
+                  onClick={() => toggleExpand(item.id)}
+                  className="mt-1.5 cursor-pointer text-[11.5px] font-medium text-slate-400 transition-colors hover:text-slate-900"
+                >
+                  {isExpanded ? 'ย่อลง' : 'อ่านต่อ'}
+                </button>
               </div>
             </article>
           );

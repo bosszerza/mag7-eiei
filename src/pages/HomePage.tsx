@@ -10,7 +10,7 @@ type LayoutMode = 'gallery' | 'editorial' | 'orrery';
 
 export function HomePage() {
   const [activeStock, setActiveStock] = useState<StockProfile | null>(null);
-  const [layoutMode, setLayoutMode] = useState<LayoutMode>('gallery');
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>('editorial');
 
   // Subtle gallery 3D mouse parallax (used in Orrery mode)
   const pointerX = useMotionValue(0);
