@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ALL_STOCKS } from '../data/stocks';
 import type { StockProfile, StockTicker } from '../types/stock';
 import { LibertyHero } from './LibertyHero';
-import { TopographyBackground } from './backgrounds/TopographyBackground';
 import { usePageTransition } from '../context/PageTransitionContext';
 
 interface EditorialMagazineProps {
@@ -453,15 +452,8 @@ export function EditorialMagazine({
   return (
     <div
       className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden"
-      style={{ backgroundColor: '#FAF9F6' }}
+      style={{ backgroundColor: '#FFFFFF' }}
     >
-      {/* Background Layer (z-0): Topography */}
-      <TopographyBackground
-        color="#64748B"
-        accentColor={effectiveStock?.brandColor ?? null}
-        paused={isLeaving}
-        className="z-0"
-      />
 
       {/* Back Layer (z-10): Monumental Full-Width Tall Display Typography */}
       <div
@@ -510,7 +502,7 @@ export function EditorialMagazine({
       <div className="pointer-events-none relative flex min-h-0 w-full flex-1 items-center justify-center">
         <LibertyHero
           activeStock={effectiveStock}
-          occludeBackgroundColor="#FAF9F6"
+          occludeBackgroundColor="#FFFFFF"
           paddingTopClass="pt-5"
         />
       </div>

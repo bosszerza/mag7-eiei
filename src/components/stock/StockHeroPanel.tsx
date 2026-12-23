@@ -24,6 +24,17 @@ export const LOGO_3D_MAP: Record<StockTicker, string> = {
   TSLA: '/assets/logo-tsla.webp',
 };
 
+// Per-logo shadow offset & width calibrated to each WebP's actual bottom bounding edge
+const HERO_SHADOW_CLASS_MAP: Record<StockTicker, string> = {
+  NVDA: '-mt-5 w-36 sm:-mt-6 sm:w-44 lg:-mt-7',
+  AAPL: '-mt-1 w-28 sm:-mt-1 sm:w-36',
+  MSFT: '-mt-4 w-32 sm:-mt-5 sm:w-40 lg:-mt-6',
+  GOOGL: '-mt-1 w-28 sm:-mt-1 sm:w-36',
+  AMZN: '-mt-1 w-36 sm:-mt-1 sm:w-44',
+  META: '-mt-6 w-36 sm:-mt-7 sm:w-44 lg:-mt-8',
+  TSLA: '-mt-1 w-20 sm:-mt-1 sm:w-24',
+};
+
 const GOOGLE_TICKER_COLORS = [
   '#4285F4', // G
   '#EA4335', // O
@@ -103,7 +114,7 @@ export function StockHeroPanel({
   };
 
   return (
-    <aside className="flex flex-col justify-between border-b border-slate-200/75 bg-[#FAF9F6] px-5 pt-5 pb-4 sm:px-8 lg:sticky lg:top-[69px] lg:h-[calc(100dvh-69px)] lg:border-r lg:border-b-0 lg:px-8 lg:py-6">
+    <aside className="flex flex-col justify-between border-b border-slate-200/75 bg-white px-5 pt-5 pb-4 sm:px-8 lg:sticky lg:top-[69px] lg:h-[calc(100dvh-69px)] lg:border-r lg:border-b-0 lg:px-8 lg:py-6">
       <div>
         {/* Top Row: Back link + Exchange ticker */}
         <div className="flex items-center justify-between text-xs text-slate-500">
@@ -123,7 +134,7 @@ export function StockHeroPanel({
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative -mx-5 mt-4 flex h-44 items-center justify-center overflow-hidden sm:-mx-8 sm:h-52 lg:-mx-8 lg:mt-5 lg:h-60"
+          className="relative -mx-5 mt-3 flex h-48 items-center justify-center overflow-hidden sm:-mx-8 sm:h-56 lg:-mx-8 lg:mt-4 lg:h-64"
         >
           {/* Left Ghost Preview Logo (Previous Stock) */}
           <button
@@ -152,7 +163,7 @@ export function StockHeroPanel({
           </button>
 
           {/* Giant Center 3D Hero Logo */}
-          <div className="relative z-10 flex h-full w-full items-center justify-center px-14">
+          <div className="relative z-10 flex h-full w-full items-center justify-center px-8">
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div
                 key={stock.ticker}
@@ -175,11 +186,11 @@ export function StockHeroPanel({
                   src={LOGO_3D_MAP[stock.ticker]}
                   alt={`${stock.name} 3D Logo`}
                   draggable={false}
-                  className="h-36 w-36 object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.14)] select-none sm:h-44 sm:w-44 lg:h-52 lg:w-52"
+                  className="relative z-10 h-44 w-44 object-contain drop-shadow-[0_14px_24px_rgba(15,23,42,0.12)] select-none sm:h-52 sm:w-52 lg:h-60 lg:w-60"
                 />
                 <span
                   aria-hidden="true"
-                  className="mt-1.5 h-2.5 w-28 rounded-full sm:w-36"
+                  className={`relative z-0 h-3 rounded-full ${HERO_SHADOW_CLASS_MAP[stock.ticker]}`}
                   style={{
                     background:
                       'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.16) 0%, transparent 72%)',
