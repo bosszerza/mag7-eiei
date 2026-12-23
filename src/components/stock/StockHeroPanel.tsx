@@ -2,8 +2,10 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
-import { STOCK_ORDER } from '../../data/stocks';
+import { ALL_STOCKS } from '../../data/stocks';
 import type { StockProfile, StockTicker } from '../../types/stock';
+import { CountUp } from '../ui/CountUp';
+import { Magnet } from '../ui/Magnet';
 
 export type StockSectionId = 'overview' | 'revenue' | 'financials' | 'news';
 
@@ -66,10 +68,11 @@ export function StockHeroPanel({
   onSwitchStock,
 }: StockHeroPanelProps) {
   const touchStartX = useRef<number | null>(null);
-  const currentIndex = STOCK_ORDER.indexOf(stock.ticker);
+  const stockOrder = ALL_STOCKS.map((s) => s.ticker);
+  const currentIndex = stockOrder.indexOf(stock.ticker);
   const prevTicker =
-    STOCK_ORDER[(currentIndex - 1 + STOCK_ORDER.length) % STOCK_ORDER.length];
-  const nextTicker = STOCK_ORDER[(currentIndex + 1) % STOCK_ORDER.length];
+    stockOrder[(currentIndex - 1 + stockOrder.length) % stockOrder.length];
+  const nextTicker = stockOrder[(currentIndex + 1) % stockOrder.length];
 
   const isPriceUp = stock.change >= 0;
   const accent = getDisplayAccent(stock);
@@ -182,12 +185,14 @@ export function StockHeroPanel({
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-col items-center justify-center"
               >
-                <img
-                  src={LOGO_3D_MAP[stock.ticker]}
-                  alt={`${stock.name} 3D Logo`}
-                  draggable={false}
-                  className="relative z-10 h-44 w-44 object-contain drop-shadow-[0_14px_24px_rgba(15,23,42,0.12)] select-none sm:h-52 sm:w-52 lg:h-60 lg:w-60"
-                />
+                <Magnet padding={64} magnetStrength={14}>
+                  <img
+                    src={LOGO_3D_MAP[stock.ticker]}
+                    alt={`${stock.name} 3D Logo`}
+                    draggable={false}
+                    className="relative z-10 h-44 w-44 object-contain drop-shadow-[0_14px_24px_rgba(15,23,42,0.12)] select-none sm:h-52 sm:w-52 lg:h-60 lg:w-60"
+                  />
+                </Magnet>
                 <span
                   aria-hidden="true"
                   className={`relative z-0 h-3 rounded-full ${HERO_SHADOW_CLASS_MAP[stock.ticker]}`}
@@ -250,7 +255,14 @@ export function StockHeroPanel({
 
           <div className="mt-3.5 flex flex-wrap items-baseline gap-2.5">
             <span className="tabular-nums-financial font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-[34px]">
-              ${stock.price.toFixed(2)}
+              <CountUp
+                key={stock.ticker}
+                from={stock.price * 0.88}
+                to={stock.price}
+                duration={0.55}
+                decimals={2}
+                prefix="$"
+              />
             </span>
             <span
               className={`tabular-nums-financial inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${

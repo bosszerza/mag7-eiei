@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Flame, Sparkles, X, ArrowRight } from 'lucide-react';
-import { ALL_STOCKS, DAILY_OVERVIEW_SUMMARY } from '../data/stocks';
+import { Flame, Sparkles, X } from 'lucide-react';
+import { DAILY_OVERVIEW_SUMMARY } from '../data/stocks';
 import type { StockProfile, StockTicker } from '../types/stock';
+import { MarketWatchlist } from './stock/MarketWatchlist';
 
 interface LibertyHeroProps {
   activeStock: StockProfile | null;
@@ -499,40 +500,12 @@ export function LibertyHero({
                     {DAILY_OVERVIEW_SUMMARY.summaryText}
                   </p>
 
-                  <div className="mt-3.5 grid grid-cols-2 gap-1.5 border-t border-slate-100 pt-3">
-                    {ALL_STOCKS.map((s) => (
-                      <button
-                        key={s.ticker}
-                        type="button"
-                        onClick={() => {
-                          setTorchOpen(false);
-                          navigate(`/stock/${s.ticker}`);
-                        }}
-                        className="group flex cursor-pointer items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-2.5 py-1.5 text-left transition-colors hover:border-slate-200 hover:bg-white"
-                      >
-                        <div className="flex items-center gap-1.5">
-                          <img
-                            src={s.logoPath}
-                            alt={s.ticker}
-                            className="h-3.5 w-3.5 object-contain"
-                          />
-                          <span className="font-display text-xs font-bold text-slate-800">
-                            {s.ticker}
-                          </span>
-                        </div>
-                        <span
-                          className={`inline-flex items-center gap-1 text-[10px] font-semibold ${
-                            s.dailySentiment === 'positive'
-                              ? 'text-emerald-600'
-                              : 'text-amber-600'
-                          }`}
-                        >
-                          {s.dailyStatusLabel}
-                          <ArrowRight className="h-2.5 w-2.5 opacity-0 transition-opacity group-hover:opacity-100" />
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                  <MarketWatchlist
+                    onSelectTicker={(ticker) => {
+                      setTorchOpen(false);
+                      navigate(`/stock/${ticker}`);
+                    }}
+                  />
                 </motion.div>
               )}
             </AnimatePresence>

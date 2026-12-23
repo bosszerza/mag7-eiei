@@ -11,19 +11,6 @@ interface EditorialMagazineProps {
   onActiveStockChange: (stock: StockProfile | null) => void;
 }
 
-const EDITORIAL_WORD_MAP: Record<
-  StockTicker,
-  { word: string; fontSize: string; scaleY: number }
-> = {
-  NVDA: { word: 'NVIDIA', fontSize: 'clamp(115px, 20.5vw, 355px)', scaleY: 1.28 },
-  AAPL: { word: 'APPLE', fontSize: 'clamp(115px, 21.5vw, 370px)', scaleY: 1.28 },
-  MSFT: { word: 'MICROSOFT', fontSize: 'clamp(82px, 13.8vw, 240px)', scaleY: 1.32 },
-  GOOGL: { word: 'GOOGLE', fontSize: 'clamp(108px, 19.2vw, 335px)', scaleY: 1.28 },
-  AMZN: { word: 'AMAZON', fontSize: 'clamp(108px, 18.8vw, 325px)', scaleY: 1.28 },
-  META: { word: 'META', fontSize: 'clamp(125px, 23vw, 385px)', scaleY: 1.26 },
-  TSLA: { word: 'TESLA', fontSize: 'clamp(115px, 21vw, 355px)', scaleY: 1.28 },
-};
-
 const DOCK_LOGO_MAP: Record<StockTicker, string> = {
   NVDA: '/assets/logo-nvda.webp',
   AAPL: '/assets/lgo-aapl.webp',
@@ -441,59 +428,23 @@ export function EditorialMagazine({
   const isLeaving = transitionState.phase === 'leaving';
   const effectiveStock = isLeaving && transitionState.stock ? transitionState.stock : activeStock;
 
-  const displayMeta = effectiveStock
-    ? EDITORIAL_WORD_MAP[effectiveStock.ticker]
-    : {
-        word: 'MAGNIFICENT',
-        fontSize: 'clamp(80px, 12.6vw, 220px)',
-        scaleY: 1.34,
-      };
-
   return (
     <div
       className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden"
       style={{ backgroundColor: '#FFFFFF' }}
     >
 
-      {/* Back Layer (z-10): Monumental Full-Width Tall Display Typography */}
+      {/* Back Layer (z-10): Monumental Full-Width 3D Display Typography (shown on hover) */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 z-10 flex items-center justify-center select-none ${
-          effectiveStock
-            ? 'top-[56%] -translate-y-1/2 overflow-visible px-6 py-8'
-            : 'top-[42%] -translate-y-1/2 overflow-hidden'
-        }`}
+        className="pointer-events-none absolute inset-x-0 top-[56%] z-10 flex -translate-y-1/2 items-center justify-center overflow-visible px-6 py-8 select-none"
       >
         <AnimatePresence mode="wait">
-          {effectiveStock ? (
+          {effectiveStock && (
             <Stock3DDisplayWord
               key={`${effectiveStock.ticker}-3D`}
               ticker={effectiveStock.ticker}
             />
-          ) : (
-            <motion.span
-              key={displayMeta.word}
-              initial={{ opacity: 0, y: 18, scaleX: 0.97, scaleY: displayMeta.scaleY * 0.97 }}
-              animate={{
-                opacity: 0.68,
-                y: 0,
-                scaleX: 1,
-                scaleY: displayMeta.scaleY,
-              }}
-              exit={{ opacity: 0, y: -14, scaleX: 1.02, scaleY: displayMeta.scaleY * 1.02 }}
-              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display inline-block leading-none font-black tracking-[0.02em] whitespace-nowrap uppercase antialiased"
-              style={{
-                fontSize: displayMeta.fontSize,
-                color: '#334155',
-                transformOrigin: 'center center',
-                textRendering: 'geometricPrecision',
-                WebkitFontSmoothing: 'antialiased',
-                MozOsxFontSmoothing: 'grayscale',
-              }}
-            >
-              {displayMeta.word}
-            </motion.span>
           )}
         </AnimatePresence>
       </div>
