@@ -261,7 +261,7 @@ export function LibertyHero({
           >
             <video
               ref={refA}
-              src="/videos/liberty-hero.webm"
+              src="/videos/liberty-hero(2).mp4"
               muted
               playsInline
               preload="auto"
@@ -270,7 +270,7 @@ export function LibertyHero({
             />
             <video
               ref={refB}
-              src="/videos/liberty-hero.webm"
+              src="/videos/liberty-hero(2).mp4"
               muted
               playsInline
               preload="auto"

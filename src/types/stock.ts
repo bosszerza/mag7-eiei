@@ -2,6 +2,17 @@ export type StockTicker = 'NVDA' | 'AAPL' | 'MSFT' | 'GOOGL' | 'AMZN' | 'META' |
 
 export type SentimentType = 'bullish' | 'caution';
 
+export type MarketPulseTone = 'positive' | 'caution' | 'pressure';
+
+export interface StockMarketImpact {
+  sp500Weight: number;       // Percentage of S&P 500 index (e.g. 6.8)
+  nasdaq100Weight: number;   // Percentage of Nasdaq-100 index (e.g. 8.6)
+  pulseSummary: string;      // 2-3 line Thai editorial daily brief
+  impactTags: string[];      // Short US market impact tags
+  sentimentTone: MarketPulseTone;
+  sentimentLabel: string;    // e.g. 'เชิงบวก' | 'เฝ้าระวัง' | 'แรงกดดัน'
+}
+
 export type SegmentVisualType =
   | 'ai-gpu'
   | 'gaming-gpu'
@@ -53,6 +64,7 @@ export interface AiNewsItem {
   title: string;
   date: string;
   source: string;
+  sourceUrl?: string;
   image: string;
   sentiment: SentimentType;
   affectedSegment: string;
@@ -136,4 +148,5 @@ export interface StockProfile {
   events: UpcomingEvent[];
   analystConsensus: AnalystConsensus;
   marketData: MarketData;
+  marketImpact?: StockMarketImpact;
 }

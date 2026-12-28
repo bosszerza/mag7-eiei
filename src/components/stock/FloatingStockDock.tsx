@@ -1,0 +1,150 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ALL_STOCKS } from '../../data/stocks';
+import type { StockProfile, StockTicker } from '../../types/stock';
+import {
+  getDisplayAccent,
+  LOGO_3D_MAP,
+  MOTION_EASE,
+  STOCK_SECTIONS,
+  type StockSectionId,
+} from './stockTheme';
+
+interface FloatingStockDockProps {
+  stock: StockProfile;
+  activeSection: StockSectionId;
+  onSelectSection: (section: StockSectionId) => void;
+  onSwitchStock: (ticker: StockTicker, dir: number) => void;
+}
+
+/**
+ * Sleek bottom glassmorphic floating pill that appears smoothly once the reader scrolls
+ * past the Hero cover, offering instant 1-click stock switching & chapter jumping without
+ * consuming permanent sidebar screen width.
+ */
+export function FloatingStockDock({
+  stock,
+  activeSection,
+  onSelectSection,
+  onSwitchStock,
+}: FloatingStockDockProps) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setVisible(window.scrollY > 280);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const stockOrder = ALL_STOCKS.map((s) => s.ticker);
+  const currentIndex = stockOrder.indexOf(stock.ticker);
+  const prevTicker =
+    stockOrder[(currentIndex - 1 + stockOrder.length) % stockOrder.length];
+  const nextTicker = stockOrder[(currentIndex + 1) % stockOrder.length];
+  const accent = getDisplayAccent(stock);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          key="floating-stock-dock"
+          initial={{ opacity: 0, y: 24, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.96 }}
+          transition={{ duration: 0.3, ease: MOTION_EASE }}
+          className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-3"
+        >
+          <nav
+            aria-label="แถบนำทางด่วน"
+            className="pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full border border-neutral-200/85 bg-white/88 px-2 py-1.5 shadow-[0_14px_38px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl sm:gap-2 sm:px-2.5"
+          >
+            {/* Compact Stock Switcher */}
+            <div className="flex items-center gap-0.5">
+              <button
+                type="button"
+                aria-label={`ก่อนหน้า (${prevTicker})`}
+                onClick={() => onSwitchStock(prevTicker, -1)}
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                title="กลับขึ้นปกด้านบน"
+                className="flex cursor-pointer items-center gap-1.5 rounded-full px-1.5 py-0.5 transition-colors hover:bg-neutral-100"
+              >
+                <img
+                  src={LOGO_3D_MAP[stock.ticker]}
+                  alt={stock.ticker}
+                  className="h-5 w-5 object-contain"
+                />
+                <span className="font-display text-xs font-extrabold tracking-tight text-neutral-900">
+                  {stock.ticker}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                aria-label={`ถัดไป (${nextTicker})`}
+                onClick={() => onSwitchStock(nextTicker, 1)}
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <span aria-hidden="true" className="h-4 w-px bg-neutral-200" />
+
+            {/* Chapter Scroll-Spy Pills */}
+            <LayoutGroup id="floating-dock-sections">
+              <div className="flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {STOCK_SECTIONS.map((sec) => {
+                  const isActive = activeSection === sec.id;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => onSelectSection(sec.id)}
+                      className={`relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors sm:px-3 ${
+                        isActive
+                          ? 'text-white'
+                          : 'text-neutral-500 hover:text-neutral-950'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="activeSectionIndicator"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 rounded-full"
+                          style={{ backgroundColor: accent }}
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1">
+                        <span className="tabular-nums-financial text-[10px] opacity-75">
+                          {sec.number}
+                        </span>
+                        <span className="hidden sm:inline">
+                          {sec.shortLabel}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
+          </nav>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

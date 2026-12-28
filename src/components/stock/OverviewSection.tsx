@@ -1,7 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import type { StockProfile } from '../../types/stock';
 import { EventCalendar } from './EventCalendar';
-import { PriceTrendChart } from './PriceTrendChart';
 import { RevenueBars } from './RevenueBars';
 import { KeyStatsRow } from './KeyStatsRow';
 import type { StockSectionId } from './StockHeroPanel';
@@ -22,10 +21,7 @@ export function OverviewSection({
       {/* 1. Top Event Calendar & Catalyst Box */}
       <EventCalendar stock={stock} />
 
-      {/* 2. Price Trend Area Chart */}
-      <PriceTrendChart stock={stock} />
-
-      {/* 3. Revenue Breakdown Horizontal Bars */}
+      {/* 2. Revenue Breakdown Horizontal Bars */}
       <RevenueBars
         stock={stock}
         onViewDetail={() => onNavigateSection('revenue')}

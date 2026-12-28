@@ -2,7 +2,7 @@
 
 @layer base {
   :root {
-    --font-display: 'Montserrat', 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', system-ui, sans-serif;
+    --font-display: 'Archivo Black', 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', system-ui, sans-serif;
     --font-sans: 'Noto Sans Thai', 'Prompt', 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono-num: 'Plus Jakarta Sans', 'Prompt', system-ui, sans-serif;
   }
