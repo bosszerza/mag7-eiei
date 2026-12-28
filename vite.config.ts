@@ -33,9 +33,10 @@ function finnhubDevApiPlugin(env: Record<string, string>): Plugin {
           const forceRefresh = parseQueryParam(reqUrl, 'refresh') === '1';
 
           const payload = await fetchFinnhubCompanyNews(symbol, {
+            polygonApiKey: env.POLYGON_API_KEY || env.MASSIVE_API_KEY,
             finnhubApiKey: env.FINNHUB_API_KEY,
             geminiApiKey: env.GEMINI_API_KEY,
-            geminiModel: env.GEMINI_MODEL || 'gemini-helium',
+            geminiModel: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             forceRefresh,
           });
 

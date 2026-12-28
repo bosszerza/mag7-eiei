@@ -56,7 +56,20 @@ export function NewsBriefSection({ stock }: NewsBriefSectionProps) {
   }, [stock.ticker]);
 
   const accent = getDisplayAccent(stock);
-  const isLiveFinnhub = newsSource === 'finnhub';
+  const isLiveNews = newsSource !== 'fallback';
+
+  const liveBadgeText = (() => {
+    if (!isLiveNews) return `ข่าวจำลอง · ${newsItems.length} ข่าว`;
+    const provider =
+      newsSource === 'massive'
+        ? 'Massive'
+        : newsSource === 'hybrid'
+          ? 'Massive + Finnhub'
+          : 'Finnhub';
+    return translatedByAi
+      ? `${provider} + Gemini ไทย · ${newsItems.length} ข่าว`
+      : `${provider} Live · ${newsItems.length} ข่าว`;
+  })();
 
   const pulseTone: MarketPulseTone =
     aiPulse?.sentimentTone ??
@@ -113,23 +126,17 @@ export function NewsBriefSection({ stock }: NewsBriefSectionProps) {
           <div className="flex items-center gap-2">
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
-                isLiveFinnhub
+                isLiveNews
                   ? 'border-emerald-200/80 bg-emerald-50/75 text-emerald-700'
                   : 'border-neutral-200/75 bg-[#FAF9F6] text-neutral-500'
               }`}
             >
-              {isLiveFinnhub ? (
+              {isLiveNews ? (
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               ) : (
                 <Newspaper className="h-3.5 w-3.5 text-neutral-400" />
               )}
-              <span>
-                {isLiveFinnhub && translatedByAi
-                  ? `Finnhub + Gemini ไทย · ${newsItems.length} ข่าว`
-                  : isLiveFinnhub
-                    ? `Finnhub Live · ${newsItems.length} ข่าว`
-                    : `ข่าวจำลอง · ${newsItems.length} ข่าว`}
-              </span>
+              <span>{liveBadgeText}</span>
             </span>
 
             <button

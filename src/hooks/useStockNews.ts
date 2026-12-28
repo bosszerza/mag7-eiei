@@ -28,8 +28,10 @@ export interface LiveAiPulse {
   impactTags: string[];
 }
 
+export type NewsProviderSource = 'massive' | 'hybrid' | 'finnhub' | 'fallback';
+
 interface NewsApiResponse {
-  source: 'finnhub' | 'fallback';
+  source: NewsProviderSource;
   translatedByAi?: boolean;
   symbol: string;
   updatedAt: string;
@@ -40,7 +42,7 @@ interface NewsApiResponse {
 
 export interface StockNewsResult {
   items: AiNewsItem[];
-  source: 'finnhub' | 'fallback';
+  source: NewsProviderSource;
   translatedByAi: boolean;
   aiPulse?: LiveAiPulse;
   isLoading: boolean;
@@ -51,7 +53,7 @@ export interface StockNewsResult {
 
 interface CachedEntry {
   expiresAt: number;
-  source: 'finnhub' | 'fallback';
+  source: NewsProviderSource;
   translatedByAi: boolean;
   aiPulse?: LiveAiPulse;
   updatedAt: string;
@@ -227,7 +229,7 @@ export function useStockNews(stock: StockProfile): StockNewsResult {
 
   const [state, setState] = useState<{
     items: AiNewsItem[];
-    source: 'finnhub' | 'fallback';
+    source: NewsProviderSource;
     translatedByAi: boolean;
     aiPulse?: LiveAiPulse;
     isLoading: boolean;
@@ -285,12 +287,13 @@ export function useStockNews(stock: StockProfile): StockNewsResult {
         const data = (await res.json()) as NewsApiResponse;
         if (signal?.aborted) return;
 
-        if (data.source === 'finnhub' && data.items.length > 0) {
+        if (data.source !== 'fallback' && data.items.length > 0) {
           const mapped = mapFinnhubToNewsItems(stock, data.items);
           const translatedByAi = Boolean(data.translatedByAi);
+          const clientTtl = translatedByAi ? CLIENT_CACHE_TTL_MS : 60 * 1000;
           clientNewsCache.set(stock.ticker, {
-            expiresAt: Date.now() + CLIENT_CACHE_TTL_MS,
-            source: 'finnhub',
+            expiresAt: Date.now() + clientTtl,
+            source: data.source,
             translatedByAi,
             aiPulse: data.aiPulse,
             updatedAt: data.updatedAt,
@@ -298,7 +301,7 @@ export function useStockNews(stock: StockProfile): StockNewsResult {
           });
           setState({
             items: mapped,
-            source: 'finnhub',
+            source: data.source,
             translatedByAi,
             aiPulse: data.aiPulse,
             isLoading: false,
