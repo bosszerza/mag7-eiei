@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useTransform } from 'framer-motion';
+import { Layers } from 'lucide-react';
 import { ALL_STOCKS } from '../data/stocks';
 import type { StockProfile, StockTicker } from '../types/stock';
 import { LibertyHero } from './LibertyHero';
+import { LibertyHero25D } from './LibertyHero25D';
+import { useParallaxStage } from '../hooks/useParallaxStage';
 import { usePageTransition } from '../context/PageTransitionContext';
 
 interface EditorialMagazineProps {
@@ -488,19 +491,32 @@ export function EditorialMagazine({
   onActiveStockChange,
 }: EditorialMagazineProps) {
   const { transitionState, triggerStockTransition } = usePageTransition();
+  const [renderMode, setRenderMode] = useState<'2.5d' | '2d'>('2.5d');
+  const parallax = useParallaxStage();
 
   const isLeaving = transitionState.phase === 'leaving';
   const effectiveStock = isLeaving && transitionState.stock ? transitionState.stock : activeStock;
 
+  // Back-plane 3D typography counter-shifts behind the wings & statue for authentic depth
+  const wordParallaxX = useTransform(parallax.smoothX, [-0.5, 0.5], [24, -24]);
+  const wordParallaxY = useTransform(parallax.smoothY, [-0.5, 0.5], [12, -12]);
+
   return (
     <div
+      onPointerMove={renderMode === '2.5d' ? parallax.onPointerMove : undefined}
+      onPointerLeave={renderMode === '2.5d' ? parallax.onPointerLeave : undefined}
       className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden"
       style={{ backgroundColor: '#FFFFFF' }}
     >
 
       {/* Back Layer (z-10): Monumental Full-Width 3D Display Typography (shown on hover) */}
-      <div
+      <motion.div
         aria-hidden="true"
+        style={
+          renderMode === '2.5d' && !parallax.reducedMotion
+            ? { x: wordParallaxX, y: wordParallaxY }
+            : undefined
+        }
         className="pointer-events-none absolute inset-x-0 top-[56%] z-10 flex -translate-y-1/2 items-center justify-center overflow-visible px-6 py-8 select-none"
       >
         <AnimatePresence mode="wait">
@@ -511,15 +527,25 @@ export function EditorialMagazine({
             />
           )}
         </AnimatePresence>
-      </div>
+      </motion.div>
 
-      {/* Middle Layer (z-20): Statue of Liberty Centerpiece (un-isolated for mix-blend-multiply) */}
+      {/* Middle Layer (z-20): Statue of Liberty Centerpiece (2.5D Multi-Plane default / 2D Video compare) */}
       <div className="pointer-events-none relative flex min-h-0 w-full flex-1 items-center justify-center">
-        <LibertyHero
-          activeStock={effectiveStock}
-          occludeBackgroundColor="#FFFFFF"
-          paddingTopClass="pt-5"
-        />
+        {renderMode === '2.5d' ? (
+          <LibertyHero25D
+            activeStock={effectiveStock}
+            smoothX={parallax.smoothX}
+            smoothY={parallax.smoothY}
+            reducedMotion={parallax.reducedMotion}
+            paddingTopClass="pt-5"
+          />
+        ) : (
+          <LibertyHero
+            activeStock={effectiveStock}
+            occludeBackgroundColor="#FFFFFF"
+            paddingTopClass="pt-5"
+          />
+        )}
       </div>
 
       {/* Front Layer (z-30): Horizontal 3D Logo Row (Magnetic Dock) */}
@@ -538,6 +564,40 @@ export function EditorialMagazine({
           />
         ))}
       </nav>
+
+      {/* Discreet Bottom-Left 2.5D / 2D Comparison Toggle (Editorial only) */}
+      <div
+        role="group"
+        aria-label="สลับโหมดแสดงผลเทพี"
+        className="fixed bottom-4 left-5 z-40 flex items-center gap-1 rounded-full border border-slate-200/80 bg-white/88 p-1 shadow-md backdrop-blur-xl"
+      >
+        <span className="hidden items-center gap-1 pl-2 pr-1 text-[11px] font-medium text-slate-400 sm:inline-flex">
+          <Layers className="h-3 w-3" />
+          มิติ
+        </span>
+        {(
+          [
+            { id: '2.5d', label: '2.5D' },
+            { id: '2d', label: '2D เดิม' },
+          ] as const
+        ).map((opt) => {
+          const active = renderMode === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setRenderMode(opt.id)}
+              className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                active
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

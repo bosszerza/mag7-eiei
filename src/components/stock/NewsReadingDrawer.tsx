@@ -133,23 +133,18 @@ export function NewsReadingDrawer({
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.24, ease: MOTION_EASE }}
                 >
-                  {/* Large Editorial Cover Image */}
-                  <div className="aspect-[16/9] w-full overflow-hidden rounded-2xl bg-neutral-100">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      onError={(e) => {
-                        const fallbackUrl = `${window.location.origin}${stock.hqImage}`;
-                        if (e.currentTarget.src !== fallbackUrl) {
-                          e.currentTarget.src = stock.hqImage;
-                        }
-                      }}
-                      className="h-full w-full object-cover"
-                    />
+                  {/* Refined Light Editorial Banner Strip (No Dark HQ Photography) */}
+                  <div className="flex items-center justify-between border-y border-neutral-200/80 bg-[#F7F7F6] px-4 py-3 text-xs">
+                    <span className="font-semibold tracking-[0.12em] text-neutral-500 uppercase">
+                      {stock.name} · ARCHIVE {String(activeIndex + 1).padStart(2, '0')}
+                    </span>
+                    <span className="tabular-nums-financial font-medium text-neutral-400">
+                      {item.date}
+                    </span>
                   </div>
 
                   {/* Metadata Strip */}
-                  <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
+                  <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold ${
                         item.sentiment === 'bullish'
@@ -217,7 +212,7 @@ export function NewsReadingDrawer({
                     </p>
                   </div>
 
-                  {/* External Original Source CTA */}
+                  {/* External Original Source CTA (Light Hairline Museum Style — No Heavy Black Block) */}
                   <div className="mt-7">
                     <a
                       href={
@@ -226,10 +221,13 @@ export function NewsReadingDrawer({
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-neutral-800"
+                      className="group inline-flex w-full items-center justify-center gap-2 rounded-full border border-neutral-300 bg-[#F7F7F6] px-5 py-3 text-sm font-semibold text-neutral-900 transition-all hover:border-neutral-900 hover:bg-white"
                     >
                       <span>เปิดอ่านข่าวต้นทาง ({item.source})</span>
-                      <ExternalLink className="h-4 w-4" />
+                      <ExternalLink
+                        className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        style={{ color: accent }}
+                      />
                     </a>
                   </div>
                 </motion.div>

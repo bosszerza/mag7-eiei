@@ -33,7 +33,7 @@ export function FloatingStockDock({
 
   useEffect(() => {
     const onScroll = () => {
-      setVisible(window.scrollY > 280);
+      setVisible(window.scrollY > window.innerHeight * 0.72);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -47,9 +47,11 @@ export function FloatingStockDock({
   const nextTicker = stockOrder[(currentIndex + 1) % stockOrder.length];
   const accent = getDisplayAccent(stock);
 
+  const showDock = visible && activeSection !== 'news';
+
   return (
     <AnimatePresence>
-      {visible && (
+      {showDock && (
         <motion.div
           key="floating-stock-dock"
           initial={{ opacity: 0, y: 24, scale: 0.96 }}
@@ -113,7 +115,7 @@ export function FloatingStockDock({
                       onClick={() => onSelectSection(sec.id)}
                       className={`relative shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors sm:px-3 ${
                         isActive
-                          ? 'text-white'
+                          ? 'text-neutral-950'
                           : 'text-neutral-500 hover:text-neutral-950'
                       }`}
                     >
@@ -125,12 +127,18 @@ export function FloatingStockDock({
                             stiffness: 420,
                             damping: 32,
                           }}
-                          className="absolute inset-0 rounded-full"
-                          style={{ backgroundColor: accent }}
+                          className="absolute inset-0 rounded-full border border-neutral-200/90 bg-[#F7F7F6]"
                         />
                       )}
-                      <span className="relative z-10 inline-flex items-center gap-1">
-                        <span className="tabular-nums-financial text-[10px] opacity-75">
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <span
+                          className="h-1.5 w-1.5 rounded-full transition-opacity"
+                          style={{
+                            backgroundColor: accent,
+                            opacity: isActive ? 1 : 0.25,
+                          }}
+                        />
+                        <span className="tabular-nums-financial text-[10px] opacity-70">
                           {sec.number}
                         </span>
                         <span className="hidden sm:inline">

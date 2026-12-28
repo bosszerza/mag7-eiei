@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, ShieldCheck, Layers, Cpu, ChevronRight } from 'lucide-react';
-import { STOCKS_DATA } from '../data/stocks';
+import { X, ShieldCheck, Layers, Cpu } from 'lucide-react';
+import { ALL_STOCKS, STOCKS_DATA } from '../data/stocks';
 import type { StockTicker } from '../types/stock';
 
 export function Navbar() {
@@ -15,6 +15,11 @@ export function Navbar() {
   const activeStock = stockMatch
     ? STOCKS_DATA[stockMatch[1].toUpperCase() as StockTicker]
     : undefined;
+  const activeExhibitionNum = activeStock
+    ? String(
+        ALL_STOCKS.findIndex((s) => s.ticker === activeStock.ticker) + 1,
+      ).padStart(2, '0')
+    : null;
 
   const handleSectionLink = (sectionId: string) => {
     if (location.pathname.startsWith('/stock/')) {
@@ -48,25 +53,18 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Center: Main Heading on Home, Live Breadcrumb on Stock Detail */}
+          {/* Center: Main Heading on Home, Clean Exhibition Subtitle on Stock Detail */}
           <div className="hidden items-center md:flex">
             {activeStock ? (
-              <nav
-                aria-label="Breadcrumb"
-                className="flex items-center gap-1.5 text-xs font-medium text-slate-500 lg:text-[13px]"
-              >
-                <Link to="/" className="transition-colors hover:text-slate-900">
-                  หน้าแรก
-                </Link>
-                <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
-                <Link to="/" className="transition-colors hover:text-slate-900">
-                  หุ้น 7 นางฟ้า
-                </Link>
-                <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
+              <p className="flex items-center gap-2 text-xs text-slate-500 lg:text-[13px]">
                 <span className="font-display font-bold text-slate-900">
-                  {activeStock.ticker} ({activeStock.name})
+                  หุ้น 7 นางฟ้า (Magnificent Seven)
                 </span>
-              </nav>
+                <span className="text-slate-300">—</span>
+                <span className="tabular-nums-financial text-[11px] font-medium tracking-[0.12em] text-slate-400 uppercase">
+                  EXHIBITION {activeExhibitionNum} • {activeStock.ticker}
+                </span>
+              </p>
             ) : (
               <h1 className="font-display text-lg font-bold tracking-tight text-slate-900">
                 หุ้น 7 นางฟ้า (Magnificent Seven)
@@ -122,6 +120,13 @@ export function Navbar() {
             >
               เกี่ยวกับเรา
             </button>
+
+            {activeStock && (
+              <span className="ml-1 hidden items-center gap-1.5 rounded-full bg-emerald-50/90 px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wider text-emerald-700 uppercase sm:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                LIVE
+              </span>
+            )}
           </nav>
         </div>
       </header>

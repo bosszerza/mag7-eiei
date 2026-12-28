@@ -1,6 +1,6 @@
 import type { StockProfile, StockTicker } from '../../types/stock';
 
-export type StockSectionId = 'news' | 'events' | 'revenue' | 'financials';
+export type StockSectionId = 'brief' | 'news' | 'context';
 
 export interface StockNavSection {
   id: StockSectionId;
@@ -10,10 +10,9 @@ export interface StockNavSection {
 }
 
 export const STOCK_SECTIONS: StockNavSection[] = [
-  { id: 'news', number: '01', label: 'ข่าว & สรุป AI', shortLabel: 'ข่าว AI' },
-  { id: 'events', number: '02', label: 'อีเวนต์สำคัญ', shortLabel: 'อีเวนต์' },
-  { id: 'revenue', number: '03', label: 'สัดส่วนรายได้', shortLabel: 'รายได้' },
-  { id: 'financials', number: '04', label: 'สถิติการเงิน', shortLabel: 'การเงิน' },
+  { id: 'brief', number: '01', label: 'สรุป AI ประจำวัน', shortLabel: 'AI Brief' },
+  { id: 'news', number: '02', label: 'ข่าวเด่นประจำวัน', shortLabel: 'แกลเลอรีข่าว' },
+  { id: 'context', number: '03', label: 'บริบทและพื้นฐาน', shortLabel: 'พื้นฐาน' },
 ];
 
 export const LOGO_3D_MAP: Record<StockTicker, string> = {
@@ -115,9 +114,8 @@ export function preloadStockLogos(): void {
   visualsPreloaded = true;
 
   const sources = [
+    '/assets/gallery-arch-stage.jpg',
     ...Object.values(LOGO_3D_MAP),
-    ...Object.values(HQ_IMAGE_MAP),
-    '/images/editorial/keynote-banner.jpg',
   ];
 
   sources.forEach((src) => {
