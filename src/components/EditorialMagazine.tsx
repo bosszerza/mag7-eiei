@@ -138,9 +138,15 @@ interface Letter3DConfig {
   rotateY: number;
   rotateX: number;
   translateY: number;
-  marginClass: string;
+  /** Em-based spacing so symmetry scales cleanly across every screen width */
+  marginRight?: string;
+  marginLeft?: string;
   shadowOffsetX: number;
+  /** Shadow width relative to font size (e.g. narrow for I, wide for M/A/O) */
+  shadowWidth?: string;
   scale: number;
+  /** Optional horizontal scale to widen center keystone letter behind the statue */
+  scaleX?: number;
   palette?: Palette3D;
 }
 
@@ -149,6 +155,10 @@ interface Stock3DWordConfig {
   scaleY: number;
   slices: number;
   sliceStep: number;
+  /** Horizontal nudge so the statue pocket sits optically centered on screen */
+  wordOffsetX?: string;
+  /** Vertical floor nudge so shorter/longer words all stand on the same pedestal floor plane */
+  baseOffsetY?: number;
   palette: Palette3D;
   letters: Letter3DConfig[];
 }
@@ -156,23 +166,24 @@ interface Stock3DWordConfig {
 const PALETTES_3D: Record<StockTicker, Palette3D> = {
   META: {
     front: '#1A6FE8',
-    sideStart: [18, 83, 186],
-    sideEnd: [7, 37, 89],
+    sideStart: [18, 86, 192],
+    sideEnd: [7, 36, 90],
   },
   NVDA: {
     front: '#76B900',
-    sideStart: [83, 133, 0],
-    sideEnd: [36, 61, 0],
+    sideStart: [84, 138, 0],
+    sideEnd: [33, 58, 0],
   },
   AAPL: {
-    front: '#5C6470',
-    sideStart: [58, 64, 74],
-    sideEnd: [22, 26, 33],
+    front: '#5E6673',
+    sideStart: [60, 67, 78],
+    sideEnd: [21, 25, 32],
+    topHighlight: 'rgba(255, 255, 255, 0.36)',
   },
   MSFT: {
     front: '#1A1D24',
-    sideStart: [13, 15, 20],
-    sideEnd: [2, 3, 5],
+    sideStart: [14, 17, 22],
+    sideEnd: [3, 4, 7],
     topHighlight: 'rgba(255, 255, 255, 0.34)',
   },
   GOOGL: {
@@ -182,147 +193,182 @@ const PALETTES_3D: Record<StockTicker, Palette3D> = {
   },
   AMZN: {
     front: '#FF9900',
-    sideStart: [201, 110, 0],
-    sideEnd: [105, 50, 0],
+    sideStart: [204, 112, 0],
+    sideEnd: [104, 48, 0],
   },
   TSLA: {
     front: '#E31937',
-    sideStart: [168, 13, 36],
-    sideEnd: [82, 4, 16],
+    sideStart: [172, 14, 38],
+    sideEnd: [80, 4, 16],
   },
 };
 
 const MSFT_QUAD_PALETTES: Palette3D[] = [
-  { front: '#F25022', sideStart: [189, 51, 14], sideEnd: [96, 20, 4] },   // M - Red-Orange
-  { front: '#F25022', sideStart: [189, 51, 14], sideEnd: [96, 20, 4] },   // I - Red-Orange
-  { front: '#7FBA00', sideStart: [92, 138, 0], sideEnd: [41, 66, 0] },    // C - Green
-  { front: '#7FBA00', sideStart: [92, 138, 0], sideEnd: [41, 66, 0] },    // R - Green
-  { front: '#00A4EF', sideStart: [0, 118, 178], sideEnd: [0, 52, 88] },   // O - Blue
-  { front: '#00A4EF', sideStart: [0, 118, 178], sideEnd: [0, 52, 88] },   // S - Blue
-  { front: '#FFB900', sideStart: [199, 138, 0], sideEnd: [102, 68, 0] },  // O - Yellow
-  { front: '#FFB900', sideStart: [199, 138, 0], sideEnd: [102, 68, 0] },  // F - Yellow
-  { front: '#FFB900', sideStart: [199, 138, 0], sideEnd: [102, 68, 0] },  // T - Yellow
+  { front: '#F25022', sideStart: [194, 52, 14], sideEnd: [94, 19, 4] },   // M - Red-Orange
+  { front: '#F25022', sideStart: [194, 52, 14], sideEnd: [94, 19, 4] },   // I - Red-Orange
+  { front: '#7FBA00', sideStart: [92, 140, 0], sideEnd: [39, 64, 0] },    // C - Green
+  { front: '#7FBA00', sideStart: [92, 140, 0], sideEnd: [39, 64, 0] },    // R - Green
+  { front: '#00A4EF', sideStart: [0, 120, 182], sideEnd: [0, 50, 86] },   // O - Blue
+  { front: '#00A4EF', sideStart: [0, 120, 182], sideEnd: [0, 50, 86] },   // S - Blue
+  { front: '#FFB900', sideStart: [202, 140, 0], sideEnd: [102, 66, 0] },  // O - Yellow
+  { front: '#FFB900', sideStart: [202, 140, 0], sideEnd: [102, 66, 0] },  // F - Yellow
+  { front: '#FFB900', sideStart: [202, 140, 0], sideEnd: [102, 66, 0] },  // T - Yellow
 ];
 
 const GOOGLE_LETTER_PALETTES: Palette3D[] = [
   { front: '#4285F4', sideStart: [39, 95, 194], sideEnd: [16, 49, 112] }, // G
-  { front: '#EA4335', sideStart: [184, 42, 30], sideEnd: [99, 17, 10] },  // O
-  { front: '#FBBC05', sideStart: [201, 144, 0], sideEnd: [110, 76, 0] },  // O
+  { front: '#EA4335', sideStart: [188, 42, 30], sideEnd: [96, 16, 10] },  // O
+  { front: '#FBBC05', sideStart: [204, 145, 0], sideEnd: [108, 72, 0] },  // O
   { front: '#4285F4', sideStart: [39, 95, 194], sideEnd: [16, 49, 112] }, // G
-  { front: '#34A853', sideStart: [32, 122, 56], sideEnd: [13, 62, 26] },  // L
-  { front: '#EA4335', sideStart: [184, 42, 30], sideEnd: [99, 17, 10] },  // E
+  { front: '#34A853', sideStart: [32, 124, 56], sideEnd: [13, 60, 26] },  // L
+  { front: '#EA4335', sideStart: [188, 42, 30], sideEnd: [96, 16, 10] },  // E
 ];
 
-// Scoped 3D configuration for all 7 stocks (modeled directly on META's tuned 3D look)
+/**
+ * Unified 3D Amphitheater Arc configuration for all 7 stocks:
+ * - Outer letters sweep forward (larger scale, lower baseline, steeper ±28°..±30° inward angle)
+ *   revealing thick sculptural 3D outer walls that embrace the Statue of Liberty.
+ * - Inner letters tuck slightly deeper & higher behind the wings with crisp top bevels.
+ * - All gaps use responsive `em` units so left/right symmetry holds on every viewport size.
+ */
 const STOCK_3D_WORD_MAP: Record<StockTicker, Stock3DWordConfig> = {
+  // 4 letters: ME [statue] TA
   META: {
-    fontSize: 'clamp(116px, 20vw, 340px)',
+    fontSize: 'clamp(120px, 20.6vw, 358px)',
     scaleY: 1.26,
-    slices: 14,
-    sliceStep: 3.8,
+    slices: 20,
+    sliceStep: 2.5,
+    wordOffsetX: '-0.08em',
+    baseOffsetY: 0,
     palette: PALETTES_3D.META,
     letters: [
-      { char: 'M', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.075em]', shadowOffsetX: -12, scale: 1.04 },
-      { char: 'E', rotateY: 22, rotateX: -3.5, translateY: 0, marginClass: 'mr-[3cm]', shadowOffsetX: -9, scale: 1.0 },
-      { char: 'T', rotateY: -22, rotateX: -3.5, translateY: 0, marginClass: 'ml-[1.5cm]', shadowOffsetX: 9, scale: 1.0 },
-      { char: 'A', rotateY: -26, rotateX: -3, translateY: 10, marginClass: '-ml-[0.075em]', shadowOffsetX: 12, scale: 1.04 },
+      { char: 'M', rotateY: 28, rotateX: -2.8, translateY: 14, marginRight: '-0.055em', shadowOffsetX: -14, shadowWidth: '1.08em', scale: 1.07 },
+      { char: 'E', rotateY: 15, rotateX: -3.6, translateY: -5, marginRight: '0.28em', shadowOffsetX: -7, shadowWidth: '0.84em', scale: 0.98 },
+      { char: 'T', rotateY: -15, rotateX: -3.6, translateY: -5, marginLeft: '0.26em', shadowOffsetX: 7, shadowWidth: '0.82em', scale: 0.98 },
+      { char: 'A', rotateY: -28, rotateX: -2.8, translateY: 14, marginLeft: '-0.055em', shadowOffsetX: 14, shadowWidth: '1.06em', scale: 1.07 },
     ],
   },
+
+  // 6 letters: NVI [statue] DIA (naturally symmetric 3 + 3)
   NVDA: {
-    fontSize: 'clamp(116px, 20vw, 340px)',
-    scaleY: 1.26,
-    slices: 14,
-    sliceStep: 3.8,
+    fontSize: 'clamp(98px, 16.8vw, 290px)',
+    scaleY: 1.30,
+    slices: 18,
+    sliceStep: 2.35,
+    wordOffsetX: '-0.06em',
+    baseOffsetY: 14,
     palette: PALETTES_3D.NVDA,
     letters: [
-      { char: 'N', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.06em]', shadowOffsetX: -11, scale: 1.04 },
-      { char: 'V', rotateY: 23, rotateX: -3.2, translateY: 4, marginClass: '-mr-[0.055em]', shadowOffsetX: -9, scale: 1.01 },
-      { char: 'I', rotateY: 20, rotateX: -3.5, translateY: -2, marginClass: 'mr-[1.15cm]', shadowOffsetX: -7, scale: 0.99 },
-      { char: 'D', rotateY: -20, rotateX: -3.5, translateY: -2, marginClass: 'ml-[1.15cm]', shadowOffsetX: 7, scale: 0.99 },
-      { char: 'I', rotateY: -23, rotateX: -3.2, translateY: 4, marginClass: '-ml-[0.055em]', shadowOffsetX: 9, scale: 1.01 },
-      { char: 'A', rotateY: -26, rotateX: -3, translateY: 10, marginClass: '-ml-[0.06em]', shadowOffsetX: 11, scale: 1.04 },
+      { char: 'N', rotateY: 29, rotateX: -2.6, translateY: 14, marginRight: '-0.045em', shadowOffsetX: -13, shadowWidth: '0.98em', scale: 1.07 },
+      { char: 'V', rotateY: 21, rotateX: -3.2, translateY: 4, marginRight: '-0.04em', shadowOffsetX: -9, shadowWidth: '0.92em', scale: 1.01 },
+      { char: 'I', rotateY: 13, rotateX: -3.8, translateY: -6, marginRight: '0.42em', shadowOffsetX: -5, shadowWidth: '0.52em', scale: 0.96 },
+      { char: 'D', rotateY: -13, rotateX: -3.8, translateY: -6, marginLeft: '0.38em', shadowOffsetX: 5, shadowWidth: '0.94em', scale: 0.96 },
+      { char: 'I', rotateY: -21, rotateX: -3.2, translateY: 4, marginLeft: '-0.03em', shadowOffsetX: 8, shadowWidth: '0.52em', scale: 1.01 },
+      { char: 'A', rotateY: -29, rotateX: -2.6, translateY: 14, marginLeft: '-0.045em', shadowOffsetX: 13, shadowWidth: '1.02em', scale: 1.07 },
     ],
   },
+
+  // 5 letters: AP [P behind statue] LE — 100% mirror-symmetrical amphitheater arc
   AAPL: {
-    fontSize: 'clamp(116px, 20vw, 340px)',
+    fontSize: 'clamp(116px, 19.4vw, 338px)',
     scaleY: 1.26,
-    slices: 14,
-    sliceStep: 3.8,
+    slices: 20,
+    sliceStep: 2.45,
+    wordOffsetX: '0em',
+    baseOffsetY: 4,
     palette: PALETTES_3D.AAPL,
     letters: [
-      { char: 'A', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.065em]', shadowOffsetX: -12, scale: 1.04 },
-      { char: 'P', rotateY: 21, rotateX: -3.5, translateY: 2, marginClass: 'mr-[0.02em]', shadowOffsetX: -8, scale: 1.0 },
-      { char: 'P', rotateY: 0, rotateX: -3.5, translateY: -4, marginClass: 'mx-[0.03em]', shadowOffsetX: 0, scale: 0.97 },
-      { char: 'L', rotateY: -21, rotateX: -3.5, translateY: 2, marginClass: 'ml-[0.02em]', shadowOffsetX: 8, scale: 1.0 },
-      { char: 'E', rotateY: -26, rotateX: -3, translateY: 10, marginClass: '-ml-[0.065em]', shadowOffsetX: 12, scale: 1.04 },
+      { char: 'A', rotateY: 29, rotateX: -2.6, translateY: 14, marginRight: '-0.04em', shadowOffsetX: -14, shadowWidth: '1.04em', scale: 1.07 },
+      { char: 'P', rotateY: 17, rotateX: -3.4, translateY: 2, marginRight: '0.03em', shadowOffsetX: -8, shadowWidth: '0.86em', scale: 1.0 },
+      { char: 'P', rotateY: 0, rotateX: -4.2, translateY: -8, marginLeft: '0.02em', marginRight: '0.02em', shadowOffsetX: 0, shadowWidth: '0.94em', scale: 0.96, scaleX: 1.12 },
+      { char: 'L', rotateY: -17, rotateX: -3.4, translateY: 2, marginLeft: '0.03em', shadowOffsetX: 8, shadowWidth: '0.82em', scale: 1.0 },
+      { char: 'E', rotateY: -29, rotateX: -2.6, translateY: 14, marginLeft: '-0.03em', shadowOffsetX: 14, shadowWidth: '0.92em', scale: 1.07 },
     ],
   },
+
+  // 9 letters: MICR [O halo behind statue] SOFT — 100% centered symmetrical 4 + 1 + 4 arc
   MSFT: {
-    fontSize: 'clamp(74px, 12.2vw, 206px)',
-    scaleY: 1.32,
-    slices: 12,
-    sliceStep: 3.0,
+    fontSize: 'clamp(76px, 13.0vw, 224px)',
+    scaleY: 1.36,
+    slices: 16,
+    sliceStep: 2.15,
+    wordOffsetX: '0.04em',
+    baseOffsetY: 18,
     palette: PALETTES_3D.MSFT,
     letters: [
-      { char: 'M', rotateY: 26, rotateX: -2.8, translateY: 12, marginClass: '-mr-[0.045em]', shadowOffsetX: -9, scale: 1.05, palette: MSFT_QUAD_PALETTES[0] },
-      { char: 'I', rotateY: 23, rotateX: -3.0, translateY: 7, marginClass: '-mr-[0.035em]', shadowOffsetX: -7, scale: 1.02, palette: MSFT_QUAD_PALETTES[1] },
-      { char: 'C', rotateY: 20, rotateX: -3.2, translateY: 3, marginClass: '-mr-[0.03em]', shadowOffsetX: -6, scale: 1.0, palette: MSFT_QUAD_PALETTES[2] },
-      { char: 'R', rotateY: 16, rotateX: -3.4, translateY: -1, marginClass: 'mr-[0.02em]', shadowOffsetX: -4, scale: 0.98, palette: MSFT_QUAD_PALETTES[3] },
-      { char: 'O', rotateY: 0, rotateX: -3.5, translateY: -4, marginClass: 'mx-[0.04em]', shadowOffsetX: 0, scale: 0.96, palette: MSFT_QUAD_PALETTES[4] },
-      { char: 'S', rotateY: -16, rotateX: -3.4, translateY: -1, marginClass: 'ml-[0.02em]', shadowOffsetX: 4, scale: 0.98, palette: MSFT_QUAD_PALETTES[5] },
-      { char: 'O', rotateY: -20, rotateX: -3.2, translateY: 3, marginClass: '-ml-[0.03em]', shadowOffsetX: 6, scale: 1.0, palette: MSFT_QUAD_PALETTES[6] },
-      { char: 'F', rotateY: -23, rotateX: -3.0, translateY: 7, marginClass: '-ml-[0.035em]', shadowOffsetX: 7, scale: 1.02, palette: MSFT_QUAD_PALETTES[7] },
-      { char: 'T', rotateY: -26, rotateX: -2.8, translateY: 12, marginClass: '-ml-[0.045em]', shadowOffsetX: 9, scale: 1.05, palette: MSFT_QUAD_PALETTES[8] },
+      { char: 'M', rotateY: 30, rotateX: -2.4, translateY: 16, marginRight: '-0.03em', shadowOffsetX: -11, shadowWidth: '1.04em', scale: 1.08, palette: MSFT_QUAD_PALETTES[0] },
+      { char: 'I', rotateY: 24, rotateX: -2.9, translateY: 9, marginRight: '-0.02em', shadowOffsetX: -8, shadowWidth: '0.50em', scale: 1.04, palette: MSFT_QUAD_PALETTES[1] },
+      { char: 'C', rotateY: 18, rotateX: -3.3, translateY: 3, marginRight: '-0.02em', shadowOffsetX: -6, shadowWidth: '0.88em', scale: 1.01, palette: MSFT_QUAD_PALETTES[2] },
+      { char: 'R', rotateY: 11, rotateX: -3.7, translateY: -3, marginRight: '0.04em', shadowOffsetX: -4, shadowWidth: '0.88em', scale: 0.97, palette: MSFT_QUAD_PALETTES[3] },
+      { char: 'O', rotateY: 0, rotateX: -4.2, translateY: -8, marginLeft: '0.02em', marginRight: '0.02em', shadowOffsetX: 0, shadowWidth: '1.08em', scale: 0.96, scaleX: 1.18, palette: MSFT_QUAD_PALETTES[4] },
+      { char: 'S', rotateY: -11, rotateX: -3.7, translateY: -3, marginLeft: '0.04em', shadowOffsetX: 4, shadowWidth: '0.84em', scale: 0.97, palette: MSFT_QUAD_PALETTES[5] },
+      { char: 'O', rotateY: -18, rotateX: -3.3, translateY: 3, marginLeft: '-0.02em', shadowOffsetX: 6, shadowWidth: '0.94em', scale: 1.01, palette: MSFT_QUAD_PALETTES[6] },
+      { char: 'F', rotateY: -24, rotateX: -2.9, translateY: 9, marginLeft: '-0.02em', shadowOffsetX: 8, shadowWidth: '0.80em', scale: 1.04, palette: MSFT_QUAD_PALETTES[7] },
+      { char: 'T', rotateY: -30, rotateX: -2.4, translateY: 16, marginLeft: '-0.03em', shadowOffsetX: 11, shadowWidth: '0.84em', scale: 1.08, palette: MSFT_QUAD_PALETTES[8] },
     ],
   },
+
+  // 6 letters: GOO [statue] GLE (symmetric 3 + 3 multi-color)
   GOOGL: {
-    fontSize: 'clamp(116px, 20vw, 340px)',
-    scaleY: 1.26,
-    slices: 14,
-    sliceStep: 3.8,
+    fontSize: 'clamp(94px, 15.8vw, 274px)',
+    scaleY: 1.30,
+    slices: 18,
+    sliceStep: 2.35,
+    wordOffsetX: '-0.26em',
+    baseOffsetY: 16,
     palette: PALETTES_3D.GOOGL,
     letters: [
-      { char: 'G', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.055em]', shadowOffsetX: -11, scale: 1.04, palette: GOOGLE_LETTER_PALETTES[0] },
-      { char: 'O', rotateY: 23, rotateX: -3.2, translateY: 4, marginClass: '-mr-[0.045em]', shadowOffsetX: -9, scale: 1.01, palette: GOOGLE_LETTER_PALETTES[1] },
-      { char: 'O', rotateY: 20, rotateX: -3.5, translateY: -2, marginClass: 'mr-[1.15cm]', shadowOffsetX: -7, scale: 0.99, palette: GOOGLE_LETTER_PALETTES[2] },
-      { char: 'G', rotateY: -20, rotateX: -3.5, translateY: -2, marginClass: 'ml-[1.15cm]', shadowOffsetX: 7, scale: 0.99, palette: GOOGLE_LETTER_PALETTES[3] },
-      { char: 'L', rotateY: -23, rotateX: -3.2, translateY: 4, marginClass: '-ml-[0.045em]', shadowOffsetX: 9, scale: 1.01, palette: GOOGLE_LETTER_PALETTES[4] },
-      { char: 'E', rotateY: -26, rotateX: -3, translateY: 10, marginClass: '-ml-[0.055em]', shadowOffsetX: 11, scale: 1.04, palette: GOOGLE_LETTER_PALETTES[5] },
+      { char: 'G', rotateY: 29, rotateX: -2.6, translateY: 14, marginRight: '-0.045em', shadowOffsetX: -13, shadowWidth: '0.98em', scale: 1.07, palette: GOOGLE_LETTER_PALETTES[0] },
+      { char: 'O', rotateY: 21, rotateX: -3.2, translateY: 4, marginRight: '-0.04em', shadowOffsetX: -9, shadowWidth: '0.96em', scale: 1.01, palette: GOOGLE_LETTER_PALETTES[1] },
+      { char: 'O', rotateY: 13, rotateX: -3.8, translateY: -6, marginRight: '0.40em', shadowOffsetX: -6, shadowWidth: '0.96em', scale: 0.96, palette: GOOGLE_LETTER_PALETTES[2] },
+      { char: 'G', rotateY: -13, rotateX: -3.8, translateY: -6, marginLeft: '0.40em', shadowOffsetX: 6, shadowWidth: '0.98em', scale: 0.96, palette: GOOGLE_LETTER_PALETTES[3] },
+      { char: 'L', rotateY: -21, rotateX: -3.2, translateY: 4, marginLeft: '-0.035em', shadowOffsetX: 9, shadowWidth: '0.80em', scale: 1.01, palette: GOOGLE_LETTER_PALETTES[4] },
+      { char: 'E', rotateY: -29, rotateX: -2.6, translateY: 14, marginLeft: '-0.04em', shadowOffsetX: 13, shadowWidth: '0.90em', scale: 1.07, palette: GOOGLE_LETTER_PALETTES[5] },
     ],
   },
+
+  // 6 letters: AMA [statue] ZON (symmetric 3 + 3)
   AMZN: {
-    fontSize: 'clamp(116px, 20vw, 340px)',
-    scaleY: 1.26,
-    slices: 14,
-    sliceStep: 3.8,
+    fontSize: 'clamp(92px, 15.4vw, 268px)',
+    scaleY: 1.30,
+    slices: 18,
+    sliceStep: 2.35,
+    wordOffsetX: '-0.10em',
+    baseOffsetY: 16,
     palette: PALETTES_3D.AMZN,
     letters: [
-      { char: 'A', rotateY: 26, rotateX: -3, translateY: 10, marginClass: '-mr-[0.055em]', shadowOffsetX: -11, scale: 1.04 },
-      { char: 'M', rotateY: 23, rotateX: -3.2, translateY: 4, marginClass: '-mr-[0.05em]', shadowOffsetX: -9, scale: 1.01 },
-      { char: 'A', rotateY: 20, rotateX: -3.5, translateY: -2, marginClass: 'mr-[1.15cm]', shadowOffsetX: -7, scale: 0.99 },
-      { char: 'Z', rotateY: -20, rotateX: -3.5, translateY: -2, marginClass: 'ml-[1.15cm]', shadowOffsetX: 7, scale: 0.99 },
-      { char: 'O', rotateY: -23, rotateX: -3.2, translateY: 4, marginClass: '-ml-[0.05em]', shadowOffsetX: 9, scale: 1.01 },
-      { char: 'N', rotateY: -26, rotateX: -3, translateY: 10, marginClass: '-ml-[0.055em]', shadowOffsetX: 11, scale: 1.04 },
+      { char: 'A', rotateY: 29, rotateX: -2.6, translateY: 14, marginRight: '-0.055em', shadowOffsetX: -13, shadowWidth: '1.02em', scale: 1.07 },
+      { char: 'M', rotateY: 21, rotateX: -3.2, translateY: 4, marginRight: '-0.05em', shadowOffsetX: -9, shadowWidth: '1.06em', scale: 1.01 },
+      { char: 'A', rotateY: 13, rotateX: -3.8, translateY: -6, marginRight: '0.40em', shadowOffsetX: -6, shadowWidth: '0.98em', scale: 0.96 },
+      { char: 'Z', rotateY: -13, rotateX: -3.8, translateY: -6, marginLeft: '0.40em', shadowOffsetX: 6, shadowWidth: '0.86em', scale: 0.96 },
+      { char: 'O', rotateY: -21, rotateX: -3.2, translateY: 4, marginLeft: '-0.04em', shadowOffsetX: 9, shadowWidth: '0.96em', scale: 1.01 },
+      { char: 'N', rotateY: -29, rotateX: -2.6, translateY: 14, marginLeft: '-0.045em', shadowOffsetX: 13, shadowWidth: '0.98em', scale: 1.07 },
     ],
   },
+
+  // 5 letters: TE [S behind statue] LA — 100% mirror-symmetrical amphitheater arc
   TSLA: {
-    fontSize: 'clamp(116px, 20vw, 340px)',
+    fontSize: 'clamp(116px, 19.4vw, 338px)',
     scaleY: 1.26,
-    slices: 14,
-    sliceStep: 3.8,
+    slices: 20,
+    sliceStep: 2.45,
+    wordOffsetX: '0em',
+    baseOffsetY: 4,
     palette: PALETTES_3D.TSLA,
     letters: [
-      { char: 'T', rotateY: 26, rotateX: -3, translateY: 10, marginClass: 'mr-[0.01em]', shadowOffsetX: -12, scale: 1.04 },
-      { char: 'E', rotateY: 23, rotateX: -3.2, translateY: 4, marginClass: '-mr-[0.03em]', shadowOffsetX: -9, scale: 1.01 },
-      { char: 'S', rotateY: 20, rotateX: -3.5, translateY: -2, marginClass: 'mr-[2.2cm]', shadowOffsetX: -7, scale: 0.99 },
-      { char: 'L', rotateY: -21, rotateX: -3.5, translateY: -2, marginClass: 'ml-[1cm]', shadowOffsetX: 8, scale: 0.99 },
-      { char: 'A', rotateY: -26, rotateX: -3, translateY: 10, marginClass: 'ml-[0.02em] mr-[3cm]', shadowOffsetX: 12, scale: 1.04 },
+      { char: 'T', rotateY: 29, rotateX: -2.6, translateY: 14, marginRight: '-0.015em', shadowOffsetX: -14, shadowWidth: '0.86em', scale: 1.07 },
+      { char: 'E', rotateY: 17, rotateX: -3.4, translateY: 2, marginRight: '0.03em', shadowOffsetX: -8, shadowWidth: '0.88em', scale: 1.0 },
+      { char: 'S', rotateY: 0, rotateX: -4.2, translateY: -8, marginLeft: '0.02em', marginRight: '0.02em', shadowOffsetX: 0, shadowWidth: '0.94em', scale: 0.96, scaleX: 1.14 },
+      { char: 'L', rotateY: -17, rotateX: -3.4, translateY: 2, marginLeft: '0.03em', shadowOffsetX: 8, shadowWidth: '0.80em', scale: 1.0 },
+      { char: 'A', rotateY: -29, rotateX: -2.6, translateY: 14, marginLeft: '-0.04em', shadowOffsetX: 14, shadowWidth: '1.04em', scale: 1.07 },
     ],
   },
 };
 
 function getSliceColor(palette: Palette3D, sliceIndex: number, totalSlices: number): string {
-  const t = (sliceIndex - 1) / Math.max(1, totalSlices - 1);
+  const linear = (sliceIndex - 1) / Math.max(1, totalSlices - 1);
+  // Ease-out shading curve keeps near-front bevel crisp and deepens smoothly toward the back wall
+  const t = Math.pow(linear, 0.85);
   const [sr, sg, sb] = palette.sideStart;
   const [er, eg, eb] = palette.sideEnd;
   const r = Math.round(sr + (er - sr) * t);
@@ -333,17 +379,19 @@ function getSliceColor(palette: Palette3D, sliceIndex: number, totalSlices: numb
 
 function Stock3DDisplayWord({ ticker }: { ticker: StockTicker }) {
   const wordCfg = STOCK_3D_WORD_MAP[ticker];
+  const baseOffsetY = wordCfg.baseOffsetY ?? 0;
 
   return (
     <motion.div
       key={`${ticker}-3D`}
-      initial={{ opacity: 0, y: 18, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -14, scale: 1.02 }}
+      initial={{ opacity: 0, y: baseOffsetY + 18, scale: 0.97 }}
+      animate={{ opacity: 1, y: baseOffsetY, scale: 1 }}
+      exit={{ opacity: 0, y: baseOffsetY - 14, scale: 1.02 }}
       transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
       className="font-display inline-flex items-end justify-center leading-none font-black whitespace-nowrap uppercase antialiased"
       style={{
         fontSize: wordCfg.fontSize,
+        marginLeft: wordCfg.wordOffsetX,
         textRendering: 'geometricPrecision',
         WebkitFontSmoothing: 'antialiased',
         MozOsxFontSmoothing: 'grayscale',
@@ -351,25 +399,41 @@ function Stock3DDisplayWord({ ticker }: { ticker: StockTicker }) {
     >
       {wordCfg.letters.map((cfg, letterIdx) => {
         const pal = cfg.palette ?? wordCfg.palette;
-        const topHighlight = pal.topHighlight ?? 'rgba(255, 255, 255, 0.30)';
+        const topHighlight = pal.topHighlight ?? 'rgba(255, 255, 255, 0.32)';
+        const shadowWidth = cfg.shadowWidth ?? '0.94em';
 
         return (
           <div
             key={`${ticker}-${letterIdx}-${cfg.char}`}
-            className={`relative inline-flex items-end justify-center ${cfg.marginClass}`}
+            className="relative inline-flex items-end justify-center"
             style={{
-              perspective: '920px',
-              perspectiveOrigin: '50% 55%',
+              perspective: '900px',
+              perspectiveOrigin: '50% 56%',
+              marginRight: cfg.marginRight,
+              marginLeft: cfg.marginLeft,
             }}
           >
-            {/* Grounded Studio Contact Shadow (pure radial-gradient, zero expensive CSS blur) */}
+            {/* Layer 1: Wide Soft Ambient Studio Floor Shadow */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-[0.1em] left-1/2 -z-10 h-[0.095em] w-[0.98em] rounded-full"
+              className="pointer-events-none absolute bottom-[0.06em] left-1/2 -z-20 h-[0.16em] rounded-full"
               style={{
-                transform: `translateX(calc(-50% + ${cfg.shadowOffsetX}px)) translateY(${cfg.translateY}px)`,
+                width: `calc(${shadowWidth} * 1.38)`,
+                transform: `translateX(calc(-50% + ${cfg.shadowOffsetX * 1.35}px)) translateY(${cfg.translateY + 4}px)`,
                 background:
-                  'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.08) 44%, transparent 74%)',
+                  'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.13) 0%, rgba(15, 23, 42, 0.05) 48%, transparent 76%)',
+              }}
+            />
+
+            {/* Layer 2: Tight Contact Occlusion Shadow directly under the 3D letter base */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[0.105em] left-1/2 -z-10 h-[0.075em] rounded-full"
+              style={{
+                width: shadowWidth,
+                transform: `translateX(calc(-50% + ${cfg.shadowOffsetX * 0.85}px)) translateY(${cfg.translateY}px)`,
+                background:
+                  'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.11) 46%, transparent 74%)',
               }}
             />
 
@@ -378,7 +442,7 @@ function Stock3DDisplayWord({ ticker }: { ticker: StockTicker }) {
               className="relative inline-block"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: `translateY(${cfg.translateY}px) scale(${cfg.scale}) scaleY(${wordCfg.scaleY}) rotateX(${cfg.rotateX}deg) rotateY(${cfg.rotateY}deg)`,
+                transform: `translateY(${cfg.translateY}px) scale(${cfg.scale}) scaleX(${cfg.scaleX ?? 1}) scaleY(${wordCfg.scaleY}) rotateX(${cfg.rotateX}deg) rotateY(${cfg.rotateY}deg)`,
                 transformOrigin: 'center bottom',
               }}
             >
@@ -400,13 +464,13 @@ function Stock3DDisplayWord({ ticker }: { ticker: StockTicker }) {
                 );
               })}
 
-              {/* Crisp Front Face */}
+              {/* Crisp Front Face with Subtle Studio Rim Highlight */}
               <span
                 className="relative inline-block"
                 style={{
                   color: pal.front,
                   transform: 'translateZ(0.6px)',
-                  textShadow: `0 -1px 0 ${topHighlight}, 0 1px 0 rgba(15, 23, 42, 0.35)`,
+                  textShadow: `0 -1.5px 0 ${topHighlight}, 0 1px 0 rgba(15, 23, 42, 0.36)`,
                 }}
               >
                 {cfg.char}
