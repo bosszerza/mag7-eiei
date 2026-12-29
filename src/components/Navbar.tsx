@@ -22,11 +22,32 @@ export function Navbar() {
     : null;
 
   const handleSectionLink = (sectionId: string) => {
+    if (location.pathname === '/') {
+      const targetId =
+        sectionId === 'ai-news'
+          ? 'brief'
+          : sectionId === 'revenue-mix'
+            ? 'context'
+            : sectionId;
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      navigate(`/#${sectionId}`);
+      return;
+    }
     if (location.pathname.startsWith('/stock/')) {
       navigate(`${location.pathname}#${sectionId}`);
       return;
     }
-    navigate(`/stock/NVDA#${sectionId}`);
+    navigate(`/#${sectionId}`);
+  };
+
+  const handleHomeClick = () => {
+    if (location.pathname === '/') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -36,6 +57,7 @@ export function Navbar() {
           {/* Left: Pure Typographic Wordmark + Subtle Miniature Liberty Icon */}
           <Link
             to="/"
+            onClick={handleHomeClick}
             className="group flex items-center gap-2 focus:outline-none"
           >
             <img
@@ -76,6 +98,7 @@ export function Navbar() {
           <nav className="flex items-center gap-2 sm:gap-3">
             <Link
               to="/"
+              onClick={handleHomeClick}
               className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors sm:text-sm ${
                 isHome
                   ? 'font-semibold text-slate-900'

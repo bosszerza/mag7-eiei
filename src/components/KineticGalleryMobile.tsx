@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { STOCKS_DATA } from '../data/stocks';
@@ -9,6 +8,7 @@ import { LibertyHero } from './LibertyHero';
 interface KineticGalleryMobileProps {
   activeStock: StockProfile | null;
   onActiveStockChange: (stock: StockProfile | null) => void;
+  onSelectStock?: (stock: StockProfile) => void;
 }
 
 interface HangingItemConfig {
@@ -94,11 +94,13 @@ function HangingPendulum({
   isActive,
   isAnyActive,
   onSelect,
+  onPick,
 }: {
   config: HangingItemConfig;
   isActive: boolean;
   isAnyActive: boolean;
   onSelect: (stock: StockProfile | null) => void;
+  onPick?: (stock: StockProfile) => void;
 }) {
   const stock = STOCKS_DATA[config.ticker];
   const impulseTimeoutRef = useRef<number | null>(null);
@@ -118,7 +120,7 @@ function HangingPendulum({
     };
   }, []);
 
-  const handleMouseEnter = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
     onSelect(stock);
     const rect = e.currentTarget.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
@@ -187,15 +189,16 @@ function HangingPendulum({
             className="-mt-0.5 h-2 w-2 shrink-0 rounded-full border border-[#C8A45D] bg-amber-100/90 shadow-2xs"
           />
 
-          {/* Keyboard-Tabbable Bold Sculptural 3D Logo Link */}
-          <Link
-            to={`/stock/${stock.ticker}`}
-            aria-label={`${stock.name} (${stock.ticker})`}
+          {/* Keyboard-Tabbable Bold Sculptural 3D Logo Button */}
+          <button
+            type="button"
+            aria-label={`เลือกดูข้อมูล ${stock.name} (${stock.ticker})`}
+            onClick={() => onPick?.(stock)}
             onMouseEnter={handleMouseEnter}
             onFocus={() => onSelect(stock)}
             onMouseLeave={handleLeave}
             onBlur={handleLeave}
-            className="pointer-events-auto group relative -mt-0.5 flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 sm:h-28 sm:w-28 lg:h-[118px] lg:w-[118px]"
+            className="pointer-events-auto group relative -mt-0.5 flex h-24 w-24 shrink-0 cursor-pointer items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 sm:h-28 sm:w-28 lg:h-[118px] lg:w-[118px]"
           >
             {/* Green "อัปเดตวันนี้" Dot */}
             {stock.hasUpdateToday && (
@@ -261,12 +264,12 @@ function HangingPendulum({
 
               <div className="mt-1.5 flex items-center justify-end text-[10px] font-bold text-slate-900">
                 <span className="inline-flex items-center gap-1">
-                  คลิกดูวิเคราะห์
+                  เลื่อนลงดูวิเคราะห์
                   <ArrowRight className="h-2.5 w-2.5" />
                 </span>
               </div>
             </div>
-          </Link>
+          </button>
         </motion.div>
       </motion.div>
     </div>
@@ -276,6 +279,7 @@ function HangingPendulum({
 export function KineticGalleryMobile({
   activeStock,
   onActiveStockChange,
+  onSelectStock,
 }: KineticGalleryMobileProps) {
   const isAnyActive = Boolean(activeStock);
 
@@ -398,6 +402,10 @@ export function KineticGalleryMobile({
         activeStock={activeStock}
         occludeBackgroundColor="#FAF9F6"
         paddingTopClass="pt-4"
+        onSelectTicker={(ticker) => {
+          const target = STOCKS_DATA[ticker];
+          if (target) onSelectStock?.(target);
+        }}
       />
 
       {/* 7 Hanging 3D Logos on 1px Gold Wires (z-30) */}
@@ -409,12 +417,13 @@ export function KineticGalleryMobile({
             isActive={activeStock?.ticker === item.ticker}
             isAnyActive={isAnyActive}
             onSelect={onActiveStockChange}
+            onPick={onSelectStock}
           />
         ))}
       </div>
 
       {/* Subtle Bottom-Left Hint Pill */}
-      <div className="pointer-events-none fixed bottom-4 left-5 z-40 hidden rounded-full border border-slate-200/70 bg-white/80 px-3.5 py-1.5 text-[11px] text-slate-500 backdrop-blur-md md:block">
+      <div className="pointer-events-none absolute bottom-4 left-5 z-30 hidden rounded-full border border-slate-200/70 bg-white/80 px-3.5 py-1.5 text-[11px] text-slate-500 backdrop-blur-md md:block">
         ชี้โลโก้เพื่อดูพรีวิวข่าว AI • คลิกคบเพลิงเพื่อดูภาพรวมวันนี้
       </div>
     </div>

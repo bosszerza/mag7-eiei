@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Flame, Sparkles, X } from 'lucide-react';
 import { DAILY_OVERVIEW_SUMMARY } from '../data/stocks';
@@ -10,6 +9,7 @@ interface LibertyHeroProps {
   activeStock: StockProfile | null;
   occludeBackgroundColor?: string;
   paddingTopClass?: string;
+  onSelectTicker?: (ticker: StockTicker) => void;
 }
 
 const VIDEO_FILTER_MAP: Record<StockTicker, string> = {
@@ -81,8 +81,8 @@ export function LibertyHero({
   activeStock,
   occludeBackgroundColor,
   paddingTopClass = '',
+  onSelectTicker,
 }: LibertyHeroProps) {
-  const navigate = useNavigate();
   const [torchOpen, setTorchOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const refA = useRef<HTMLVideoElement>(null);
@@ -503,7 +503,7 @@ export function LibertyHero({
                   <MarketWatchlist
                     onSelectTicker={(ticker) => {
                       setTorchOpen(false);
-                      navigate(`/stock/${ticker}`);
+                      onSelectTicker?.(ticker);
                     }}
                   />
                 </motion.div>

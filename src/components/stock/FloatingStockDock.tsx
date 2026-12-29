@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ALL_STOCKS } from '../../data/stocks';
@@ -16,29 +16,39 @@ interface FloatingStockDockProps {
   activeSection: StockSectionId;
   onSelectSection: (section: StockSectionId) => void;
   onSwitchStock: (ticker: StockTicker, dir: number) => void;
+  /** When embedded below the Statue Hero, only appear once scrolled past this container's hero */
+  scrollAnchorRef?: RefObject<HTMLElement | null>;
+  onBackToTop?: () => void;
 }
 
 /**
  * Sleek bottom glassmorphic floating pill that appears smoothly once the reader scrolls
- * past the Hero cover, offering instant 1-click stock switching & chapter jumping without
- * consuming permanent sidebar screen width.
+ * past the Exhibition Hero cover, offering instant 1-click stock switching & chapter jumping.
  */
 export function FloatingStockDock({
   stock,
   activeSection,
   onSelectSection,
   onSwitchStock,
+  scrollAnchorRef,
+  onBackToTop,
 }: FloatingStockDockProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
-      setVisible(window.scrollY > window.innerHeight * 0.72);
+      if (scrollAnchorRef?.current) {
+        const rect = scrollAnchorRef.current.getBoundingClientRect();
+        // Appear once the user has scrolled into the embedded showcase & past its hero band
+        setVisible(rect.top < -window.innerHeight * 0.55);
+      } else {
+        setVisible(window.scrollY > window.innerHeight * 0.72);
+      }
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [scrollAnchorRef]);
 
   const stockOrder = ALL_STOCKS.map((s) => s.ticker);
   const currentIndex = stockOrder.indexOf(stock.ticker);
@@ -48,6 +58,14 @@ export function FloatingStockDock({
   const accent = getDisplayAccent(stock);
 
   const showDock = visible && activeSection !== 'news';
+
+  const handleTopClick = () => {
+    if (onBackToTop) {
+      onBackToTop();
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -77,8 +95,8 @@ export function FloatingStockDock({
 
               <button
                 type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                title="กลับขึ้นปกด้านบน"
+                onClick={handleTopClick}
+                title={scrollAnchorRef ? 'กลับขึ้นหน้าเทพีด้านบน' : 'กลับขึ้นปกด้านบน'}
                 className="flex cursor-pointer items-center gap-1.5 rounded-full px-1.5 py-0.5 transition-colors hover:bg-neutral-100"
               >
                 <img

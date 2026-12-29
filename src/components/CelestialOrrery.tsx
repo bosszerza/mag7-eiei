@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { ALL_STOCKS } from '../data/stocks';
 import type { StockProfile, StockTicker } from '../types/stock';
@@ -7,6 +6,7 @@ import type { StockProfile, StockTicker } from '../types/stock';
 interface CelestialOrreryProps {
   activeStock: StockProfile | null;
   onActiveStockChange: (stock: StockProfile | null) => void;
+  onSelectStock?: (stock: StockProfile) => void;
 }
 
 const ORBIT_LOGO_MAP: Record<StockTicker, string> = {
@@ -26,6 +26,7 @@ const ORBIT_PERIOD_SEC = 35;
 export function CelestialOrrery({
   activeStock,
   onActiveStockChange,
+  onSelectStock,
 }: CelestialOrreryProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -203,14 +204,15 @@ export function CelestialOrrery({
                 transition: 'filter 180ms ease-out',
               }}
             >
-              <Link
-                to={`/stock/${stock.ticker}`}
-                aria-label={`${stock.name} (${stock.ticker})`}
+              <button
+                type="button"
+                aria-label={`เลือกดูข้อมูล ${stock.name} (${stock.ticker})`}
+                onClick={() => onSelectStock?.(stock)}
                 onMouseEnter={() => onActiveStockChange(stock)}
                 onFocus={() => onActiveStockChange(stock)}
                 onMouseLeave={() => onActiveStockChange(null)}
                 onBlur={() => onActiveStockChange(null)}
-                className="group relative flex h-20 w-20 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 sm:h-24 sm:w-24"
+                className="group relative flex h-20 w-20 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 sm:h-24 sm:w-24"
               >
                 {/* 3D WebP Logo */}
                 <img
@@ -270,12 +272,12 @@ export function CelestialOrrery({
 
                   <div className="mt-1.5 flex items-center justify-end text-[10px] font-bold text-slate-900">
                     <span className="inline-flex items-center gap-1">
-                      คลิกดูวิเคราะห์
+                      เลื่อนลงดูวิเคราะห์
                       <ArrowRight className="h-2.5 w-2.5" />
                     </span>
                   </div>
                 </div>
-              </Link>
+              </button>
             </div>
           );
         })}

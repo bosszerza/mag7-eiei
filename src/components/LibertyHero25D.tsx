@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   AnimatePresence,
   motion,
@@ -18,6 +17,7 @@ interface LibertyHero25DProps {
   smoothY: MotionValue<number>;
   reducedMotion?: boolean;
   paddingTopClass?: string;
+  onSelectTicker?: (ticker: StockTicker) => void;
 }
 
 interface WingColorTheme {
@@ -186,8 +186,8 @@ export function LibertyHero25D({
   smoothY,
   reducedMotion = false,
   paddingTopClass = '',
+  onSelectTicker,
 }: LibertyHero25DProps) {
-  const navigate = useNavigate();
   const [torchOpen, setTorchOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -662,7 +662,7 @@ export function LibertyHero25D({
                       <MarketWatchlist
                         onSelectTicker={(ticker) => {
                           setTorchOpen(false);
-                          navigate(`/stock/${ticker}`);
+                          onSelectTicker?.(ticker);
                         }}
                       />
                     </motion.div>

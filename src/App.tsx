@@ -2,7 +2,6 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AnimatePresence, motion } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { HomePage } from './pages/HomePage';
-import { StockDetailPage } from './pages/StockDetailPage';
 import {
   PageTransitionProvider,
   usePageTransition,
@@ -29,7 +28,6 @@ function AnimatedRoutes() {
       >
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/stock/:ticker" element={<StockDetailPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </motion.div>

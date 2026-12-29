@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useTransform } from 'framer-motion';
-import { Layers } from 'lucide-react';
-import { ALL_STOCKS } from '../data/stocks';
+import { ArrowDown, Layers } from 'lucide-react';
+import { ALL_STOCKS, STOCKS_DATA } from '../data/stocks';
 import type { StockProfile, StockTicker } from '../types/stock';
 import { LibertyHero } from './LibertyHero';
 import { LibertyHero25D } from './LibertyHero25D';
 import { useParallaxStage } from '../hooks/useParallaxStage';
-import { usePageTransition } from '../context/PageTransitionContext';
 
 interface EditorialMagazineProps {
   activeStock: StockProfile | null;
   onActiveStockChange: (stock: StockProfile | null) => void;
+  lockedStock?: StockProfile | null;
+  selectedTicker?: StockTicker;
+  onSelectStock?: (stock: StockProfile) => void;
+  onScrollToShowcase?: () => void;
 }
 
 const DOCK_LOGO_MAP: Record<StockTicker, string> = {
@@ -26,22 +28,23 @@ const DOCK_LOGO_MAP: Record<StockTicker, string> = {
 
 function DockLogoItem({
   stock,
-  isActive,
+  isHovered,
+  isLocked,
+  isSelected,
   onSelect,
-  onNavigate,
-  isLeaving,
+  onPick,
 }: {
   stock: StockProfile;
-  isActive: boolean;
+  isHovered: boolean;
+  isLocked: boolean;
+  isSelected: boolean;
   onSelect: (stock: StockProfile | null) => void;
-  onNavigate: (stock: StockProfile) => void;
-  isLeaving: boolean;
+  onPick: (stock: StockProfile) => void;
 }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const logoSrc = DOCK_LOGO_MAP[stock.ticker];
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (isLeaving) return;
+  const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -52,35 +55,26 @@ function DockLogoItem({
   };
 
   const handleLeave = () => {
-    if (isLeaving) return;
     setTilt({ rx: 0, ry: 0 });
     onSelect(null);
   };
 
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-      return;
-    }
-    e.preventDefault();
+  const handleClick = () => {
     onSelect(stock);
-    onNavigate(stock);
+    onPick(stock);
   };
 
   return (
-    <Link
-      to={`/stock/${stock.ticker}`}
-      aria-label={`${stock.name} (${stock.ticker})`}
+    <button
+      type="button"
+      aria-label={`เลือกดูข้อมูล ${stock.name} (${stock.ticker})`}
       onClick={handleClick}
-      onMouseEnter={() => {
-        if (!isLeaving) onSelect(stock);
-      }}
-      onFocus={() => {
-        if (!isLeaving) onSelect(stock);
-      }}
+      onMouseEnter={() => onSelect(stock)}
+      onFocus={() => onSelect(stock)}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleLeave}
       onBlur={handleLeave}
-      className="group relative flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-2xl"
+      className="group relative flex cursor-pointer flex-col items-center rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
       style={{ perspective: '800px' }}
     >
       {/* Green "อัปเดตวันนี้" Dot */}
@@ -94,10 +88,10 @@ function DockLogoItem({
       {/* Sculpted 3D WebP Logo with Lift, Scale & 3D Tilt */}
       <motion.div
         animate={{
-          y: isActive ? -14 : 0,
-          scale: isActive ? 1.24 : 1,
-          rotateX: isActive ? tilt.rx : 0,
-          rotateY: isActive ? tilt.ry : 0,
+          y: isHovered ? -14 : isLocked ? -8 : 0,
+          scale: isHovered ? 1.24 : isLocked ? 1.12 : 1,
+          rotateX: isHovered ? tilt.rx : 0,
+          rotateY: isHovered ? tilt.ry : 0,
         }}
         transition={{ type: 'spring', stiffness: 320, damping: 24 }}
         className="relative z-20 h-14 w-14 sm:h-18 sm:w-18 lg:h-[82px] lg:w-[82px]"
@@ -115,8 +109,8 @@ function DockLogoItem({
       <motion.span
         aria-hidden="true"
         animate={{
-          scaleX: isActive ? 0.72 : 1,
-          opacity: isActive ? 0.45 : 0.85,
+          scaleX: isHovered ? 0.72 : isLocked ? 0.84 : 1,
+          opacity: isHovered ? 0.45 : isLocked ? 0.62 : 0.85,
         }}
         transition={{ duration: 0.25 }}
         className="pointer-events-none mt-1.5 h-2 w-11 rounded-full sm:w-14"
@@ -125,7 +119,18 @@ function DockLogoItem({
             'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, transparent 72%)',
         }}
       />
-    </Link>
+
+      {/* Selected Ticker Subtle Indicator Dot */}
+      <span
+        aria-hidden="true"
+        className="mt-1.5 h-1.5 w-1.5 rounded-full transition-all duration-300"
+        style={{
+          backgroundColor: isSelected ? stock.brandColor : 'transparent',
+          transform: isSelected ? 'scale(1)' : 'scale(0.4)',
+          opacity: isSelected ? 1 : 0,
+        }}
+      />
+    </button>
   );
 }
 
@@ -489,13 +494,25 @@ function Stock3DDisplayWord({ ticker }: { ticker: StockTicker }) {
 export function EditorialMagazine({
   activeStock,
   onActiveStockChange,
+  lockedStock = null,
+  selectedTicker,
+  onSelectStock,
+  onScrollToShowcase,
 }: EditorialMagazineProps) {
-  const { transitionState, triggerStockTransition } = usePageTransition();
   const [renderMode, setRenderMode] = useState<'2.5d' | '2d'>('2.5d');
   const parallax = useParallaxStage();
 
-  const isLeaving = transitionState.phase === 'leaving';
-  const effectiveStock = isLeaving && transitionState.stock ? transitionState.stock : activeStock;
+  // Hover previews temporarily; leaving returns smoothly to the clicked/locked 3D typography
+  const displayedStock = activeStock ?? lockedStock;
+
+  const handleLogoActivate = (stock: StockProfile) => {
+    onSelectStock?.(stock);
+  };
+
+  const handleWatchlistSelect = (ticker: StockTicker) => {
+    const target = STOCKS_DATA[ticker];
+    if (target) onSelectStock?.(target);
+  };
 
   // Back-plane 3D typography counter-shifts behind the wings & statue for authentic depth
   const wordParallaxX = useTransform(parallax.smoothX, [-0.5, 0.5], [24, -24]);
@@ -509,7 +526,7 @@ export function EditorialMagazine({
       style={{ backgroundColor: '#FFFFFF' }}
     >
 
-      {/* Back Layer (z-10): Monumental Full-Width 3D Display Typography (shown on hover) */}
+      {/* Back Layer (z-10): Monumental Full-Width 3D Display Typography (preview on hover, locked on click) */}
       <motion.div
         aria-hidden="true"
         style={
@@ -520,10 +537,10 @@ export function EditorialMagazine({
         className="pointer-events-none absolute inset-x-0 top-[56%] z-10 flex -translate-y-1/2 items-center justify-center overflow-visible px-6 py-8 select-none"
       >
         <AnimatePresence mode="wait">
-          {effectiveStock && (
+          {displayedStock && (
             <Stock3DDisplayWord
-              key={`${effectiveStock.ticker}-3D`}
-              ticker={effectiveStock.ticker}
+              key={`${displayedStock.ticker}-3D`}
+              ticker={displayedStock.ticker}
             />
           )}
         </AnimatePresence>
@@ -533,17 +550,19 @@ export function EditorialMagazine({
       <div className="pointer-events-none relative flex min-h-0 w-full flex-1 items-center justify-center">
         {renderMode === '2.5d' ? (
           <LibertyHero25D
-            activeStock={effectiveStock}
+            activeStock={displayedStock}
             smoothX={parallax.smoothX}
             smoothY={parallax.smoothY}
             reducedMotion={parallax.reducedMotion}
             paddingTopClass="pt-5"
+            onSelectTicker={handleWatchlistSelect}
           />
         ) : (
           <LibertyHero
-            activeStock={effectiveStock}
+            activeStock={displayedStock}
             occludeBackgroundColor="#FFFFFF"
             paddingTopClass="pt-5"
+            onSelectTicker={handleWatchlistSelect}
           />
         )}
       </div>
@@ -551,25 +570,38 @@ export function EditorialMagazine({
       {/* Front Layer (z-30): Horizontal 3D Logo Row (Magnetic Dock) */}
       <nav
         aria-label="เลือกหุ้น 7 นางฟ้า"
-        className="relative z-30 flex w-full max-w-[1160px] flex-wrap items-end justify-center gap-4 px-4 pb-12 sm:flex-nowrap sm:gap-7 sm:pb-14 lg:gap-11"
+        className="relative z-30 flex w-full max-w-[1160px] flex-wrap items-end justify-center gap-4 px-4 pb-11 sm:flex-nowrap sm:gap-7 sm:pb-13 lg:gap-11"
       >
         {ALL_STOCKS.map((stock) => (
           <DockLogoItem
             key={stock.ticker}
             stock={stock}
-            isActive={effectiveStock?.ticker === stock.ticker}
+            isHovered={activeStock?.ticker === stock.ticker}
+            isLocked={lockedStock?.ticker === stock.ticker}
+            isSelected={selectedTicker === stock.ticker}
             onSelect={onActiveStockChange}
-            onNavigate={triggerStockTransition}
-            isLeaving={isLeaving}
+            onPick={handleLogoActivate}
           />
         ))}
       </nav>
 
-      {/* Discreet Bottom-Left 2.5D / 2D Comparison Toggle (Editorial only) */}
+      {/* Subtle Bottom-Center Scroll Cue to Selected Stock Showcase */}
+      {selectedTicker && onScrollToShowcase && (
+        <button
+          type="button"
+          onClick={onScrollToShowcase}
+          className="group absolute bottom-3.5 left-1/2 z-30 inline-flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/88 px-3.5 py-1 text-[11px] font-medium text-slate-600 shadow-xs backdrop-blur-md transition-all hover:border-slate-300 hover:bg-white hover:text-slate-950"
+        >
+          <span>เลื่อนลงดูข้อมูล {selectedTicker}</span>
+          <ArrowDown className="h-3 w-3 transition-transform duration-300 group-hover:translate-y-0.5" />
+        </button>
+      )}
+
+      {/* Discreet Bottom-Left 2.5D / 2D Comparison Toggle (anchored inside Hero so it scrolls away cleanly under Navbar) */}
       <div
         role="group"
         aria-label="สลับโหมดแสดงผลเทพี"
-        className="fixed bottom-4 left-5 z-40 flex items-center gap-1 rounded-full border border-slate-200/80 bg-white/88 p-1 shadow-md backdrop-blur-xl"
+        className="absolute bottom-4 left-5 z-30 flex items-center gap-1 rounded-full border border-slate-200/80 bg-white/88 p-1 shadow-md backdrop-blur-xl"
       >
         <span className="hidden items-center gap-1 pl-2 pr-1 text-[11px] font-medium text-slate-400 sm:inline-flex">
           <Layers className="h-3 w-3" />
